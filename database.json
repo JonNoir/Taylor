@@ -1,0 +1,18 @@
+{
+  "user_id": "jonathan_jussey",
+  "roles":[
+    {
+      "title": "Recruitment Consultant",
+      "company": "Nonstop Consulting",
+      "raw_bullets":["Deconstructed pharma regulatory landscape..."],
+      "inferred_functional_dna":[
+        "Complex Systems Analysis",
+        "Stakeholder Alignment",
+        "Market Signal Extraction",
+        "Friction Diagnosis",
+        "Pipeline Architecture"
+      ],
+      "industry_agnostic_level": "Senior Individual Contributor"
+    }
+  ]
+}

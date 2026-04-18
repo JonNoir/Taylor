@@ -1,0 +1,4 @@
+Going forward, give Gemini this rule as a hard constraint whenever it touches the template: 
+inside any {} block, v(), grid(), block(), text(), line() are called without #. 
+The # prefix only appears inside [] content blocks. 
+If Gemini adds # inside {}, it's always wrong.

@@ -1,0 +1,390 @@
+{
+  "personal_info": {
+    "name": "Jonathan Jussey",
+    "contact": {
+      "email": "jonathan.jussey@outlook.com",
+      "phone": "+33 7 80 72 37 64",
+      "linkedin": "",
+      "github": ""
+    },
+    "languages": [
+      "English (C2)",
+      "French (Native)",
+      "Spanish (A2 - Learning)"
+    ],
+    "summary": "Results-driven sales & growth professional with a track record of building AI-powered revenue systems across international B2B markets. Combines strategic consulting, pipeline architecture, and creative execution to drive measurable impact.",
+    "education": [
+      {
+        "Major": "Animation & Interactive Technologies",
+        "School": "ECV Creative School - Bordeaux",
+        "Dates": "2015-2018",
+        "dates": ""
+      }
+    ]
+  },
+  "master_skills": [
+    {
+      "category": "Growth Engineering & AI Leverage",
+      "skills": [
+        "AI-Driven Operational Leverage",
+        "Parallel Indicator Analysis",
+        "Human-in-the-Loop (HITL) Design",
+        "Predictive Lead Modeling",
+        "CRM Automation"
+      ]
+    },
+    {
+      "category": "Strategic B2B Sales &  Negotiation",
+      "skills": [
+        "Stakeholder Relationship Management",
+        "Consultative Selling Methodology",
+        "Objection Handling & Value Reframing",
+        "Margin & Price Optimization"
+      ]
+    },
+    {
+      "category": "Customer Success & Lifecycle Excellence",
+      "skills": [
+        "Customer Onboarding Systems",
+        "Conflict Resolution & Crisis Management",
+        "Expansion Revenue Modeling",
+        "Improv Comedy"
+      ]
+    },
+    {
+      "category": "Technical & Behavioral Design",
+      "skills": [
+        "Cognitive Bias Optimization (UX/UI)",
+        "Visual Persuasion Frameworks",
+        "Frictionless User Journey Mapping",
+        "Rapid Concept Prototyping (2D/3D)"
+      ]
+    },
+    {
+      "category": "Hobby & Interests",
+      "skills": [
+        "Martial Arts (BJJ/UFC/MMA)",
+        "Homelabbing | DIY (3D Printing/Coding)",
+        "Behavioral Economics / Game Theory",
+        "Improv Comedy"
+      ]
+    }
+  ],
+  "master_experience": [
+    {
+      "company": "2N | An Axis Communications / Canon Group Company",
+      "role": "Inside Sales representative  - Prague",
+      "dates": "March 2025 - Oct 2025",
+      "tags": [
+        "Technical Solution Sales & Negotiation (B2B/B2C)"
+      ],
+      "bullet_points_raw": [
+        "Drove +$500k in net global revenue, leveraging existing accounts & architecting scalable outbound pipelines - penetrating targeted new international markets.",
+        "Integrated AI tools to workflow to streamline macro analyze of customer interaction data, providing actionable insights to the sales team - improving conversion rates, customer experience and retention.",
+        "Architected a local and centralized pricing and automated data-entry tool for multi-regional tenders, eliminating 7-8 hours of manual data entry per week and reducing quote turnaround time by 80%."
+      ],
+      "id": "exp_2nanax_aa1744"
+    },
+    {
+      "company": "Limpide.net ",
+      "role": "Energy Consultant -  Prague",
+      "dates": "Feb 2024 - Marc 2025",
+      "tags": [
+        "Market Mapping",
+        "Stakeholder Alignment",
+        "Friction Diagnosis",
+        "AI Systems Optimization"
+      ],
+      "bullet_points_raw": [
+        "Audited client energy ecosystems to identify operational friction, delivering strategic interventions that reduced annual overhead costs by an average of 13%.",
+        "Spearheaded high-stakes B2B contract negotiations across the French market, securing an average 9% better margins and driving revenue growth.",
+        "Designed cross-functional operational workflows for a fast-growing startup, resulting in a 22% growth in lead generation and conversion."
+      ],
+      "id": "exp_limpid_5c9241"
+    },
+    {
+      "company": "Freelancer",
+      "role": "Artist, Designer & Creative Lead - Prague",
+      "dates": "June 2018- Present",
+      "tags": [
+        "Creative Frameworks",
+        "Growth Engineering",
+        "AI-Driven Leverage",
+        "Project Architecture"
+      ],
+      "bullet_points_raw": [
+        "Engineered full-funnel customer acquisition strategies, transforming static creative assets into automated revenue engine.",
+        "Deployed AI-driven generative workflows to reduce production cost, reducing creative overhead costs by 80%, accelerating project delivery cycles.",
+        "Architected scalable brand identity frameworks (e.g., VCCP, Annies Beer Bar & Grill), aligning brand mechanics with core business objectives, driving a sustainable increase in stakeholder engagement."
+      ],
+      "id": "exp_freela_42d8bc"
+    },
+    {
+      "company": "Nonstop Consulting",
+      "role": "Recruitment Consultant - Prague",
+      "dates": "May 2023 - June 2024",
+      "tags": [
+        "Market Mapping",
+        "Stakeholder Alignment",
+        "Friction Diagnosis",
+        "AI Systems Optimization"
+      ],
+      "bullet_points_raw": [
+        "Successfully deconstructed the complex pharma regulatory landscape (Europe/US) to build targeted market maps, successfully placing +5 niche executive roles within 12 months - Generating over 80k/year revenue.",
+        "Derived actionable market insights through the analysis of parallel indicators, enabling the proactive targeting of emerging business clusters and talent pools; implemented a systems-based capture funnel that increased lead-to-close ratios by [30%.",
+        "Conducted systemic friction diagnosis on the hiring pipeline, synchronizing candidate motivations with client expectations to improve long-term retention by 80%."
+      ],
+      "id": "exp_nonsto_b408ff"
+    },
+    {
+      "company": "EcoSavers",
+      "role": "Sales Representative - Melbourne",
+      "dates": "Oct 2018- March 2019",
+      "tags": [
+        "Sales",
+        "Market Mapping",
+        "Door-to-Door"
+      ],
+      "bullet_points_raw": [
+        "Executed targeted direct-sales campaigns (door-to-door), consistently exceeding performance targets by 150% and closing 120K$ in new contracts.",
+        "Leveraged geospatial satellite data to identify high-potential demographic zones, optimizing territory coverage and increasing daily close rates",
+        "Led the digital transformation of local market mapping and tracking, migrating legacy paper systems to digital tool - Eliminating 5 hours/week/employee across all sales teams."
+      ],
+      "id": "exp_ecosav_1c2b0e"
+    }
+  ],
+  "talent_signature": {
+    "skills": [
+      {
+        "id": "sk_1",
+        "label": "Stakeholder Relationship Management",
+        "type": "inferred",
+        "evidence": [
+          {
+            "job_id": "exp_limpid_5c9241",
+            "context": "Spearheaded high-stakes B2B contract negotiations across the French market, securing an average 9% better margins",
+            "context_scale": 1.1,
+            "score": 0.3116666666666667
+          },
+          {
+            "job_id": "exp_2nanax_aa1744",
+            "context": "Drove $500k in net global revenue, leveraging existing accounts & architecting scalable outbound pipelines",
+            "context_scale": 1.2,
+            "score": 0.028333333333333332
+          }
+        ],
+        "strength_score": 0.269
+      },
+      {
+        "id": "sk_2",
+        "label": "Consultative Selling Methodology",
+        "type": "inferred",
+        "evidence": [
+          {
+            "job_id": "exp_ecosav_1c2b0e",
+            "context": "Executed targeted direct-sales campaigns, consistently exceeding performance targets by 150% and closing $120K in new contracts",
+            "context_scale": 1.0,
+            "score": 0.03333333333333333
+          },
+          {
+            "job_id": "exp_2nanax_aa1744",
+            "context": "Drove $500k in net global revenue, leveraging existing accounts & architecting scalable outbound pipelines",
+            "context_scale": 1.2,
+            "score": 0.028333333333333332
+          }
+        ],
+        "strength_score": 0.032
+      },
+      {
+        "id": "sk_3",
+        "label": "Objection Handling & Value Reframing",
+        "type": "inferred",
+        "evidence": [
+          {
+            "job_id": "exp_limpid_5c9241",
+            "context": "Spearheaded high-stakes B2B contract negotiations across the French market, securing an average 9% better margins",
+            "context_scale": 1.1,
+            "score": 0.3116666666666667
+          },
+          {
+            "job_id": "exp_nonsto_b408ff",
+            "context": "Derived actionable market insights through the analysis of parallel indicators, enabling the proactive targeting of emerging business clusters and talent pools",
+            "context_scale": 1.0,
+            "score": 0.2333333333333333
+          }
+        ],
+        "strength_score": 0.295
+      },
+      {
+        "id": "sk_4",
+        "label": "Margin & Price Optimization",
+        "type": "inferred",
+        "evidence": [
+          {
+            "job_id": "exp_limpid_5c9241",
+            "context": "Spearheaded high-stakes B2B contract negotiations across the French market, securing an average 9% better margins",
+            "context_scale": 1.1,
+            "score": 0.3116666666666667
+          },
+          {
+            "job_id": "exp_2nanax_aa1744",
+            "context": "Architected a local and centralized pricing and automated data-entry tool for multi-regional tenders, eliminating 7-8 hours of manual data entry per week",
+            "context_scale": 1.2,
+            "score": 0.028333333333333332
+          }
+        ],
+        "strength_score": 0.269
+      },
+      {
+        "id": "sk_5",
+        "label": "AI-Driven Operational Leverage",
+        "type": "inferred",
+        "evidence": [
+          {
+            "job_id": "exp_freela_42d8bc",
+            "context": "Deployed AI-driven generative workflows to reduce production cost, reducing creative overhead costs by 80%",
+            "context_scale": 1.1,
+            "score": 0.3666666666666667
+          },
+          {
+            "job_id": "exp_2nanax_aa1744",
+            "context": "Integrated AI tools to workflow to streamline macro analyze of customer interaction data, providing actionable insights to the sales team",
+            "context_scale": 1.2,
+            "score": 0.028333333333333332
+          }
+        ],
+        "strength_score": 0.315
+      },
+      {
+        "id": "sk_6",
+        "label": "Parallel Indicator Analysis",
+        "type": "inferred",
+        "evidence": [
+          {
+            "job_id": "exp_nonsto_b408ff",
+            "context": "Derived actionable market insights through the analysis of parallel indicators, enabling the proactive targeting of emerging business clusters and talent pools",
+            "context_scale": 1.0,
+            "score": 0.2333333333333333
+          }
+        ],
+        "strength_score": 0.198
+      },
+      {
+        "id": "sk_7",
+        "label": "Human-in-the-Loop (HITL) Design",
+        "type": "inferred",
+        "evidence": []
+      },
+      {
+        "id": "sk_8",
+        "label": "Predictive Lead Modeling",
+        "type": "inferred",
+        "evidence": [
+          {
+            "job_id": "exp_nonsto_b408ff",
+            "context": "Derived actionable market insights through the analysis of parallel indicators, enabling the proactive targeting of emerging business clusters and talent pools",
+            "context_scale": 1.0,
+            "score": 0.2333333333333333
+          }
+        ],
+        "strength_score": 0.198
+      },
+      {
+        "id": "sk_9",
+        "label": "CRM Automation",
+        "type": "inferred",
+        "evidence": [
+          {
+            "job_id": "exp_2nanax_aa1744",
+            "context": "Architected a local and centralized pricing and automated data-entry tool for multi-regional tenders, eliminating 7-8 hours of manual data entry per week",
+            "context_scale": 1.2,
+            "score": 0.028333333333333332
+          }
+        ],
+        "strength_score": 0.024
+      },
+      {
+        "id": "sk_10",
+        "label": "Customer Onboarding Systems",
+        "type": "inferred",
+        "evidence": []
+      },
+      {
+        "id": "sk_11",
+        "label": "Conflict Resolution & Crisis Management",
+        "type": "inferred",
+        "evidence": []
+      },
+      {
+        "id": "sk_12",
+        "label": "Expansion Revenue Modeling",
+        "type": "inferred",
+        "evidence": [
+          {
+            "job_id": "exp_limpid_5c9241",
+            "context": "Spearheaded high-stakes B2B contract negotiations across the French market, securing an average 9% better margins",
+            "context_scale": 1.1,
+            "score": 0.3116666666666667
+          }
+        ],
+        "strength_score": 0.265
+      },
+      {
+        "id": "sk_13",
+        "label": "Improv Comedy",
+        "type": "inferred",
+        "evidence": []
+      },
+      {
+        "id": "sk_14",
+        "label": "Cognitive Bias Optimization (UX/UI)",
+        "type": "inferred",
+        "evidence": []
+      },
+      {
+        "id": "sk_15",
+        "label": "Visual Persuasion Frameworks",
+        "type": "inferred",
+        "evidence": []
+      },
+      {
+        "id": "sk_16",
+        "label": "Frictionless User Journey Mapping",
+        "type": "inferred",
+        "evidence": [
+          {
+            "job_id": "exp_nonsto_b408ff",
+            "context": "Conducted systemic friction diagnosis on the hiring pipeline, synchronizing candidate motivations with client expectations to improve long-term retention by 80%",
+            "context_scale": 1.0,
+            "score": 0.2333333333333333
+          }
+        ],
+        "strength_score": 0.198
+      },
+      {
+        "id": "sk_17",
+        "label": "Rapid Concept Prototyping (2D/3D)",
+        "type": "inferred",
+        "evidence": []
+      },
+      {
+        "id": "sk_18",
+        "label": "Martial Arts (BJJ/UFC/MMA)",
+        "type": "inferred",
+        "evidence": []
+      },
+      {
+        "id": "sk_19",
+        "label": "Homelabbing | DIY (3D Printing/Coding)",
+        "type": "inferred",
+        "evidence": []
+      },
+      {
+        "id": "sk_20",
+        "label": "Behavioral Economics / Game Theory",
+        "type": "inferred",
+        "evidence": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+.env
+__pycache__/
+*.pdf
+tailored_cv.json
+usage.json
+.streamlit/
+*.jpg
