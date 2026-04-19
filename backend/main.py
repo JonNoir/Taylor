@@ -1,58 +1,79 @@
-import sys
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+import json
 import os
 import subprocess
-import json
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+from datetime import datetime
 
+# Import your existing engine!
 from ai_prompt import analyze_job_description, generate_tailored_cv
-from ai_guardrail import filter_context, sanitize_llm_output
 
-def run_pipeline():
-    print("🚀 Starting Modular CV Tailoring Pipeline...\n")
+app = FastAPI(title="Taylor AI Engine", version="2.0")
 
-    # 1. Load Data
-    with open('Master_Profile.json', 'r', encoding='utf-8') as f:
-        master_cv = json.load(f)
+# Allow Next.js (which will run on port 3000) to talk to this API
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"], 
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
-    jd_text = """
-    Nous recherchons un Architecte Cloud Senior.
-    Le candidat idéal maîtrisera AWS (EKS, EC2) et la conception de microservices.
-    Compétences techniques clés: Python, AWS, Microservices. 
-    """
+# --- DATA MODELS (Ensures strict API validation) ---
+class JDRequest(BaseModel):
+    jd_text: str
 
-    # 2. Extract JD Requirements
-    print("🧠 Step 1: Analyzing Job Description...")
-    jd_analysis = analyze_job_description(jd_text)
-    
-    # 3. Filter Context
-    print("🛡️ Step 2: Filtering Master Profile...")
-    filtered_cv_data = filter_context(master_cv, jd_analysis)
+class GenerateRequest(BaseModel):
+    jd_analysis: dict
 
-    # 4. Determine Routing
-    lang = jd_analysis.get('language', 'en')
-    selected_model = 'mistral' if lang == 'fr' else 'gemma4:e4b'
+# --- API ROUTES ---
 
-    # 5. Modular AI Generation
-    print(f"✍️ Step 3: Rewriting CV using {selected_model.upper()}...")
-    final_cv = generate_tailored_cv(filtered_cv_data, jd_analysis, selected_model)
-    
-    # Optional: run through guardrail
-    if 'experiences' in final_cv:
-        final_cv['experiences'] = sanitize_llm_output(final_cv['experiences'])
+@app.get("/")
+def health_check():
+    return {"status": "Taylor Engine is online. 🔥"}
 
-    # 6. Save data for Typst to read
-    print("\n💾 Step 4: Saving tailored JSON for Rendering...")
-    with open('tailored_cv.json', 'w', encoding='utf-8') as f:
-        json.dump(final_cv, f, indent=2, ensure_ascii=False)
+@app.get("/api/profile")
+def get_master_profile():
+    """Returns the user's master profile."""
+    if os.path.exists("Master_Profile.json"):
+        with open("Master_Profile.json", "r", encoding="utf-8") as f:
+            return json.load(f)
+    raise HTTPException(status_code=404, detail="Master Profile not found")
 
-    # 7. Render PDF via Typst
-    print("🖨️ Step 5: Compiling PDF with Typst...")
+@app.post("/api/analyze")
+def analyze_jd(request: JDRequest):
+    """Step 1: 70B analyzes the Job Description."""
     try:
-        # Calls the Typst CLI to render the PDF
-        subprocess.run(["typst", "compile", "template.typ", "Tailored_CV.pdf"], check=True)
-        print("✅ SUCCESS! 'Tailored_CV.pdf' has been generated.")
+        analysis = analyze_job_description(request.jd_text)
+        return analysis
     except Exception as e:
-        print(f"❌ Typst compilation failed: {e}. (Make sure Typst is installed and in your PATH!)")
+        raise HTTPException(status_code=500, detail=str(e))
 
-if __name__ == "__main__":
-    run_pipeline()
+@app.post("/api/generate")
+def generate_draft(request: GenerateRequest):
+    """Step 2: Generate the Tailored CV Draft."""
+    try:
+        with open("Master_Profile.json", "r", encoding="utf-8") as f:
+            master_data = json.load(f)
+            
+        draft = generate_tailored_cv(master_data, request.jd_analysis)
+        
+        # Save the ephemeral draft
+        with open("tailored_cv.json", "w", encoding="utf-8") as f:
+            json.dump(draft, f, indent=2, ensure_ascii=False)
+            
+        return {"message": "Draft generated successfully", "draft": draft}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/api/compile")
+def compile_pdf():
+    """Step 3: Compiles tailored_cv.json into a PDF using Typst."""
+    try:
+        # NOTE: Make sure your template files (.typ) are accessible from the backend folder
+        output_file = f"Taylor_Preview_{datetime.now().strftime('%Y%m%d%H%M%S')}.pdf"
+        subprocess.run(["typst", "compile", "template.typ", output_file], check=True)
+        return {"message": "PDF Compiled", "file_url": f"/{output_file}"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Typst compilation failed: {e}")

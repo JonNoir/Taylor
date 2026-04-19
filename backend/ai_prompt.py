@@ -8,7 +8,7 @@ import time
 import random
 from concurrent.futures import ThreadPoolExecutor
 from groq import Groq
-from backend.ai_guardrail import sanitize_llm_output
+from ai_guardrail import sanitize_llm_output
 import datetime
 from datetime import datetime
 import streamlit as st
