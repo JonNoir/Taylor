@@ -1,0 +1,324 @@
+"use client";
+
+import { useCVStore } from '@/store/useCVStore';
+import { taylorApi } from '@/lib/api';
+import { useState } from 'react';
+import {
+  Plus, Trash2, RotateCcw, Building2, Briefcase,
+  Calendar, Wand2, ArrowUp, ArrowDown, Loader2,
+  Phone, Mail, GraduationCap
+} from 'lucide-react';
+
+export default function ReviewEditor() {
+  const {
+    draft,
+    updateTitle, updateSummary, updateBullet, restoreBullet,
+    updateExperienceMeta, addBullet, deleteBullet, moveExperience,
+    updateContact, updateEducation, addEducation, deleteEducation,
+    toggleSkill,
+  } = useCVStore();
+
+  const [refiningId, setRefiningId] = useState<string | null>(null);
+  const [instruction, setInstruction] = useState('');
+  const [isRefining, setIsRefining] = useState(false);
+
+  if (!draft) return null;
+
+  const handleSurgicalRegen = async (
+    expId: string, bIdx: number, currentText: string, contextRole: string
+  ) => {
+    if (!instruction.trim()) return;
+    setIsRefining(true);
+    try {
+      const res = await taylorApi.regenBullet(currentText, instruction, contextRole);
+      updateBullet(expId, bIdx, res.text);
+      setRefiningId(null);
+      setInstruction('');
+    } catch (e) {
+      console.error('Regen failed:', e);
+    } finally {
+      setIsRefining(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col space-y-12 pb-32">
+
+      {/* ── 1. CORE IDENTITY ── */}
+      <section className="space-y-6 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">
+          Core Identity
+        </h3>
+
+        <input
+          className="w-full text-4xl font-bold text-slate-900 border-b border-transparent hover:border-slate-200 focus:border-blue-500 outline-none pb-2 bg-transparent"
+          value={draft.meta?.aspirational_title || ''}
+          onChange={(e) => updateTitle(e.target.value)}
+          placeholder="e.g. Senior Product Designer"
+        />
+
+        <div className="grid grid-cols-2 gap-4 pt-4">
+          <div className="flex items-center gap-2 text-slate-400 focus-within:text-blue-500">
+            <Mail size={14} />
+            <input
+              className="flex-1 text-sm bg-transparent border-b border-transparent hover:border-slate-200 outline-none"
+              value={draft.profile?.contact?.email || ''}
+              onChange={(e) => updateContact('email', e.target.value)}
+              placeholder="Email"
+            />
+          </div>
+          <div className="flex items-center gap-2 text-slate-400 focus-within:text-blue-500">
+            <Phone size={14} />
+            <input
+              className="flex-1 text-sm bg-transparent border-b border-transparent hover:border-slate-200 outline-none"
+              value={draft.profile?.contact?.phone || ''}
+              onChange={(e) => updateContact('phone', e.target.value)}
+              placeholder="Phone"
+            />
+          </div>
+        </div>
+
+        <textarea
+          className="w-full text-slate-600 leading-relaxed border border-slate-200 focus:border-blue-500 outline-none p-3 h-32 resize-none rounded-xl mt-4"
+          value={draft.profile?.summary || ''}
+          onChange={(e) => updateSummary(e.target.value)}
+          placeholder="Executive Summary..."
+        />
+      </section>
+
+      {/* ── 2. EDUCATION ── */}
+      <section className="space-y-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <div className="flex items-center justify-between">
+          <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] flex items-center gap-2">
+            <GraduationCap size={14} /> Education
+          </h3>
+          {/* NEW: Add education button */}
+          <button
+            onClick={addEducation}
+            className="flex items-center gap-1 text-[11px] font-bold text-blue-600 hover:bg-blue-50 px-3 py-1.5 rounded-lg transition-all"
+          >
+            <Plus size={12} /> ADD
+          </button>
+        </div>
+
+        {(draft.profile?.education || []).map((edu: any, idx: number) => (
+          <div key={idx} className="flex gap-3 items-center group">
+            <input
+              className="flex-1 text-sm font-bold text-slate-800 bg-transparent border-b border-transparent hover:border-slate-200 outline-none"
+              value={edu.School || ''}
+              onChange={(e) => updateEducation(idx, 'School', e.target.value)}
+              placeholder="School / Institution"
+            />
+            <input
+              className="flex-1 text-sm text-slate-600 bg-transparent border-b border-transparent hover:border-slate-200 outline-none"
+              value={edu.Major || ''}
+              onChange={(e) => updateEducation(idx, 'Major', e.target.value)}
+              placeholder="Degree / Major"
+            />
+            <input
+              className="w-28 text-sm text-slate-400 font-mono text-right bg-transparent border-b border-transparent hover:border-slate-200 outline-none"
+              value={edu.dates || ''}
+              onChange={(e) => updateEducation(idx, 'dates', e.target.value)}
+              placeholder="Dates"
+            />
+            {/* NEW: Delete education entry */}
+            <button
+              onClick={() => deleteEducation(idx)}
+              className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-lg"
+            >
+              <Trash2 size={13} />
+            </button>
+          </div>
+        ))}
+
+        {(draft.profile?.education || []).length === 0 && (
+          <p className="text-sm text-slate-400 italic">
+            No education entries. Click ADD to add one.
+          </p>
+        )}
+      </section>
+
+      {/* ── 3. SKILLS ── */}
+      {draft.skills && draft.skills.length > 0 && (
+        <section className="space-y-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">
+            Skills
+          </h3>
+          {draft.skills.map((cat: any, catIdx: number) => (
+            <div key={catIdx} className="space-y-2">
+              <p className="text-xs font-bold text-slate-600">{cat.category}</p>
+              <div className="flex flex-wrap gap-2">
+                {(cat.skills || []).map((skill: any, skillIdx: number) => (
+                  <button
+                    key={skillIdx}
+                    onClick={() => toggleSkill(catIdx, skillIdx)}
+                    className={`text-xs px-2.5 py-1 rounded-full border transition-all ${
+                      skill.isEnabled !== false
+                        ? 'bg-blue-50 border-blue-200 text-blue-700'
+                        : 'bg-slate-100 border-slate-200 text-slate-400 line-through'
+                    }`}
+                  >
+                    {skill.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
+
+      {/* ── 4. EXPERIENCE ── */}
+      <section className="space-y-8">
+        <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">
+          Tailored Experience
+        </h3>
+
+        {(draft.experiences || []).map((exp: any, expIdx: number) => {
+          const currentExpId = exp.id || `exp_fallback_${expIdx}`;
+
+          return (
+            <div
+              key={currentExpId}
+              className="group relative bg-white border border-slate-200 rounded-2xl p-8 shadow-sm hover:shadow-md transition-all"
+            >
+              {/* REORDER ARROWS */}
+              <div className="absolute -right-4 top-1/2 -translate-y-1/2 flex flex-col gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                <button
+                  onClick={() => moveExperience(currentExpId, 'up')}
+                  disabled={expIdx === 0}
+                  className="p-2 bg-white border border-slate-200 rounded-full hover:bg-slate-50 shadow-sm text-slate-400 hover:text-blue-500 disabled:opacity-30"
+                >
+                  <ArrowUp size={14} />
+                </button>
+                <button
+                  onClick={() => moveExperience(currentExpId, 'down')}
+                  disabled={expIdx === draft.experiences.length - 1}
+                  className="p-2 bg-white border border-slate-200 rounded-full hover:bg-slate-50 shadow-sm text-slate-400 hover:text-blue-500 disabled:opacity-30"
+                >
+                  <ArrowDown size={14} />
+                </button>
+              </div>
+
+              {/* JOB METADATA */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2 text-slate-400 focus-within:text-blue-500">
+                    <Briefcase size={16} />
+                    <input
+                      className="flex-1 font-bold text-slate-900 bg-transparent border-b border-transparent hover:border-slate-200 focus:border-blue-500 outline-none"
+                      value={exp.role || ''}
+                      onChange={(e) => updateExperienceMeta(currentExpId, 'role', e.target.value)}
+                    />
+                  </div>
+                  <div className="flex items-center gap-2 text-slate-400 focus-within:text-blue-500">
+                    <Building2 size={16} />
+                    <input
+                      className="flex-1 text-sm font-medium text-slate-600 bg-transparent border-b border-transparent hover:border-slate-200 focus:border-blue-500 outline-none"
+                      value={exp.company || ''}
+                      onChange={(e) => updateExperienceMeta(currentExpId, 'company', e.target.value)}
+                    />
+                  </div>
+                </div>
+                <div className="flex items-start md:justify-end gap-2 text-slate-400 focus-within:text-blue-500">
+                  <Calendar size={14} className="mt-1" />
+                  <input
+                    className="text-sm font-mono text-slate-500 bg-transparent border-b border-transparent hover:border-slate-200 outline-none md:text-right"
+                    value={exp.dates || ''}
+                    onChange={(e) => updateExperienceMeta(currentExpId, 'dates', e.target.value)}
+                  />
+                </div>
+              </div>
+
+              {/* BULLETS */}
+              <div className="space-y-4">
+                {(exp.tailored_bullets || []).map((bullet: any, bIdx: number) => {
+                  const bulletKey = bullet.id || `bullet_${currentExpId}_${bIdx}`;
+                  const isRefiningThis = refiningId === bulletKey;
+                  const hasChanged = bullet.text !== bullet._original && !!bullet._original;
+
+                  return (
+                    <div key={bulletKey} className="relative group/bullet flex flex-col gap-2">
+                      <div className="flex items-start gap-3">
+                        <div className="mt-2.5 w-1.5 h-1.5 rounded-full bg-blue-400 shrink-0" />
+                        <textarea
+                          className="flex-1 text-sm text-slate-700 bg-transparent border border-transparent hover:bg-slate-50 focus:bg-blue-50/50 rounded-lg p-2 resize-none min-h-[50px] outline-none"
+                          value={bullet.text || ''}
+                          onChange={(e) => updateBullet(currentExpId, bIdx, e.target.value)}
+                        />
+                        <div className="flex flex-col opacity-0 group-hover/bullet:opacity-100 transition-opacity gap-1">
+                          <button
+                            onClick={() => {
+                              setRefiningId(isRefiningThis ? null : bulletKey);
+                              setInstruction('');
+                            }}
+                            className="p-1.5 text-slate-300 hover:text-indigo-500 hover:bg-indigo-50 rounded-lg"
+                            title="Surgical Regen"
+                          >
+                            <Wand2 size={14} />
+                          </button>
+                          <button
+                            onClick={() => deleteBullet(currentExpId, bIdx)}
+                            className="p-1.5 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-lg"
+                            title="Remove bullet"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                          {hasChanged && (
+                            <button
+                              onClick={() => restoreBullet(currentExpId, bIdx)}
+                              className="p-1.5 text-slate-300 hover:text-blue-500 hover:bg-blue-50 rounded-lg"
+                              title="Undo to AI version"
+                            >
+                              <RotateCcw size={14} />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      {isRefiningThis && (
+                        <div className="ml-5 bg-indigo-50/50 border border-indigo-100 rounded-lg p-3 flex gap-2 animate-in fade-in slide-in-from-top-2">
+                          <input
+                            className="flex-1 text-xs bg-white border border-indigo-200 rounded px-3 py-2 outline-none focus:border-indigo-400"
+                            placeholder="e.g. Make this sound more technical..."
+                            value={instruction}
+                            onChange={(e) => setInstruction(e.target.value)}
+                            onKeyDown={(e) =>
+                              e.key === 'Enter' &&
+                              handleSurgicalRegen(currentExpId, bIdx, bullet.text, exp.role)
+                            }
+                            autoFocus
+                          />
+                          <button
+                            onClick={() =>
+                              handleSurgicalRegen(currentExpId, bIdx, bullet.text, exp.role)
+                            }
+                            disabled={isRefining || !instruction}
+                            className="bg-indigo-600 text-white px-4 py-2 rounded text-xs font-bold flex items-center gap-2 hover:bg-indigo-700 disabled:opacity-50"
+                          >
+                            {isRefining ? (
+                              <Loader2 size={12} className="animate-spin" />
+                            ) : (
+                              <Wand2 size={12} />
+                            )}
+                            Refine
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+
+                <button
+                  onClick={() => addBullet(currentExpId)}
+                  className="flex items-center gap-2 mt-4 text-[11px] font-bold text-blue-600 hover:bg-blue-50 px-3 py-2 rounded-lg transition-all"
+                >
+                  <Plus size={14} /> ADD BULLET
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </section>
+    </div>
+  );
+}

@@ -7,14 +7,14 @@ import os
 import pdfplumber
 import ollama
 import subprocess
-from ai_prompt import analyze_job_description, generate_tailored_cv
-from ai_guardrail import filter_context, sanitize_llm_output
+from backend.ai_prompt import analyze_job_description, generate_tailored_cv
+from backend.ai_guardrail import filter_context, sanitize_llm_output
 from Job_scraper import fetch_jobs
 from datetime import datetime
 import re
-from config import can, get_limit
+from backend.config import can, get_limit
 from datetime import date
-from ai_prompt import get_client, call_groq_with_resilience
+from backend.ai_prompt import get_client, call_groq_with_resilience
 
 # --- 1. CONFIGURATION & STATE ---
 st.set_page_config(page_title="CV Master Manager", layout="wide")

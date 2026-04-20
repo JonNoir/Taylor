@@ -3,7 +3,7 @@
 import json
 import os
 import re
-from enrichment_engine import (
+from backend.enrichment_engine import (
     recalculate_graph_strengths, 
     atomic_save_json, 
     extract_metric_magnitude

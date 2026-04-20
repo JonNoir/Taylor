@@ -11,7 +11,6 @@ from groq import Groq
 from ai_guardrail import sanitize_llm_output
 import datetime
 from datetime import datetime
-import streamlit as st
 
 GRAPH_FILE = 'talent_graph.json'
 PIVOT_THRESHOLD = 0.4
@@ -22,7 +21,10 @@ PIVOT_THRESHOLD = 0.4
 
 def get_client():
     """Returns Groq client using BYOK key if available, otherwise platform key."""
-    key = st.session_state.get("user_api_key") or os.environ.get("GROQ_API_KEY", "")
+    key = os.environ.get("GROQ_API_KEY", "")
+    
+    if not key:
+        print("❌ ERROR: GROQ_API_KEY not found in environment variables.")
     return Groq(api_key=key)
 
 def load_talent_graph():
@@ -403,46 +405,49 @@ def generate_professional_summary(jd_analysis: dict, graph_data: dict, master_pr
 # 🚀 ORCHESTRATOR
 # ==========================================
 
-def generate_tailored_cv(master_profile: dict, jd_analysis: dict) -> dict:
-    graph_data = load_talent_graph()
-    experiences = master_profile.get('master_experience', [])
+from datetime import datetime # Make sure this is at the top of your file!
 
-    # Extract hobbies
-    hobbies =[]
-    for cat in master_profile.get("master_skills",[]):
-        if "hobby" in cat.get("category", "").lower() or "interests" in cat.get("category", "").lower():
-            hobbies = cat.get("skills",[])
-            break
+def generate_tailored_cv(master_profile, jd_analysis):
+    talent_signature = master_profile.get('talent_signature', {})
+    experiences = master_profile.get('master_experience',[])
+    
+    print(f"🎯 STARTING TAILORING FOR {len(experiences)} JOBS...")
 
-    if not experiences:
-        return {"meta": {}, "profile": {}, "skills": [], "experiences": [], "interests": []}
+    with ThreadPoolExecutor(max_workers=len(experiences)) as executor:
+        results = list(executor.map(
+            lambda x: process_single_job(x, jd_analysis, talent_signature), 
+            experiences
+        ))
 
-    print(f"\n🎯[Narrative Architecture] Filtering {len(experiences)} jobs (Throttled Mode)...")
-
-    # Generate Summary
-    tailored_summary = generate_professional_summary(jd_analysis, graph_data, master_profile)
-
-    with ThreadPoolExecutor(max_workers=2) as executor:
-        results = list(executor.map(lambda exp: process_single_job(exp, jd_analysis, graph_data), experiences))
-
+    # Strict Chronological Sort
     results.sort(key=lambda x: extract_year_priority(x.get('dates', '')), reverse=True)
 
-    # --- THE DECOUPLED SSOT SCHEMA ---
+    # 🚨 CRITICAL FIX: Mapping the output to the new Next.js TypeScript Schema
+    personal_info = master_profile.get('personal_info', {})
+    
+    # Map master skills and default "selected" array to true
+    mapped_skills =[]
+    for cat in master_profile.get('master_skills',[]):
+        mapped_skills.append({
+            "category": cat.get("category", ""),
+            "skills": cat.get("skills", []),
+            "selected": [True] * len(cat.get("skills",[]))
+        })
+
     return {
         "meta": {
-            "generated_at": datetime.now().isoformat(),
-            "target_language": jd_analysis.get("language", "en"),
-            "domain": jd_analysis.get("domain", "General"),
-            "aspirational_title": jd_analysis.get("aspirational_title", "Professional Specialist")
+            "aspirational_title": jd_analysis.get('aspirational_title', 'Professional'),
+            "domain": jd_analysis.get('domain', 'General'),
+            "generated_at": datetime.now().isoformat()
         },
         "profile": {
-            "name": master_profile.get("personal_info", {}).get("name", "Candidate"),
-            "summary": tailored_summary,
-            "contact": master_profile.get("personal_info", {}).get("contact", {}),
-            "languages": master_profile.get("personal_info", {}).get("languages",[]),
-            "education": master_profile.get("personal_info", {}).get("education",[])
+            "name": personal_info.get('name', ''),
+            "summary": personal_info.get('summary', ''),
+            "contact": personal_info.get('contact', {}),
+            "languages": personal_info.get('languages',[]),
+            "education": personal_info.get('education',[])
         },
-        "skills": master_profile.get("master_skills",[]),
-        "interests": hobbies,
-        "experiences": sanitize_llm_output(results)
+        "skills": mapped_skills,
+        "interests":[], 
+        "experiences": results
     }

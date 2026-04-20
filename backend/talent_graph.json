@@ -5,31 +5,59 @@
         "id": "sk_ai_op_lev",
         "label": "AI-Driven Operational Leverage",
         "type": "inferred",
-        "strength_score": 0.412,
+        "strength_score": 0.734,
         "evidence": [
+          {
+            "job_id": "exp_freela_42d8bc",
+            "context": "Designed scalable brand architecture frameworks, integrating AI-driven workflows to reduce creative overhead by 80%.",
+            "context_scale": 1.4,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 80.0,
+              "type": "percentage",
+              "multiplier": 1.3
+            },
+            "has_named_entity": true,
+            "score": 0.7279999999999999
+          },
           {
             "job_id": "exp_freela_42d8bc",
             "context": "Deployed AI-driven generative workflows reducing creative overhead by 80%.",
             "context_scale": 1.1,
-            "score": 0.47666666666666674,
+            "score": 0.5720000000000001,
             "magnitude": {
               "has_metric": true,
               "primary_value": 80.0,
               "type": "percentage",
               "multiplier": 1.3
-            }
+            },
+            "has_named_entity": true
           },
           {
-            "job_id": "exp_2nanax_aa1744",
-            "context": "Architected automated pricing and data-entry tools reducing manual work by 80%.",
-            "context_scale": 1.3,
-            "score": 0.03990277777777777,
+            "job_id": "exp_freela_6ea474",
+            "context": "Utilized AI-driven operational leverage to optimize product design workflows",
+            "context_scale": 1.2,
             "magnitude": {
-              "has_metric": true,
-              "primary_value": 80.0,
-              "type": "percentage",
-              "multiplier": 1.3
-            }
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": true,
+            "score": 0.384
+          },
+          {
+            "job_id": "exp_2nanax_6e8693",
+            "context": "Utilized AI-driven operational leverage to optimize sales processes",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": true,
+            "score": 0.35200000000000004
           },
           {
             "job_id": "exp_2nanax_aa1744",
@@ -41,22 +69,62 @@
               "type": "geographic_scope",
               "multiplier": 1.2
             },
-            "score": 0.033999999999999996
+            "score": 0.040799999999999996,
+            "has_named_entity": true
+          },
+          {
+            "job_id": "exp_2nanax_aa1744",
+            "context": "Architected automated pricing and data-entry tools reducing manual work by 80%.",
+            "context_scale": 1.3,
+            "score": 0.03990277777777777,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 80.0,
+              "type": "percentage",
+              "multiplier": 1.3
+            },
+            "has_named_entity": false
+          },
+          {
+            "job_id": "exp_2nanax_aa1744",
+            "context": "Implemented a centralized pricing and automated data-entry tool, eliminating 7-8 hours of manual data entry per week and reducing quote turnaround time by 80%.",
+            "context_scale": 1.3,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 80.0,
+              "type": "percentage",
+              "multiplier": 1.3
+            },
+            "has_named_entity": false,
+            "score": 0.03990277777777777
           }
         ],
         "transferability_vector": [
-          "Digital Transformation",
-          "Process Automation",
-          "Data Analytics",
-          "AI Strategy"
+          "AI Implementation",
+          "Operational Efficiency",
+          "Process Optimization",
+          "Automation"
         ]
       },
       {
         "id": "sk_stk_mgmt",
         "label": "Stakeholder Relationship Management",
         "type": "declared",
-        "strength_score": 0.402,
+        "strength_score": 0.623,
         "evidence": [
+          {
+            "job_id": "exp_freela_42d8bc",
+            "context": "Developed immersive brand experiences leveraging Human-in-the-Loop (HITL) design, yielding a 30% boost in stakeholder satisfaction.",
+            "context_scale": 1.2,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 30.0,
+              "type": "percentage",
+              "multiplier": 1.3
+            },
+            "has_named_entity": true,
+            "score": 0.624
+          },
           {
             "job_id": "exp_limpid_5c9241",
             "context": "Spearheaded high-stakes B2B contract negotiations securing 9% better margins.",
@@ -67,7 +135,34 @@
               "primary_value": 9.0,
               "type": "percentage",
               "multiplier": 1.3
-            }
+            },
+            "has_named_entity": false
+          },
+          {
+            "job_id": "exp_2nanax_6e8693",
+            "context": "Developed strong stakeholder relationships through effective communication and relationship management",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.2933333333333334
+          },
+          {
+            "job_id": "exp_limpid_5c9241",
+            "context": "Collaborated with cross-functional teams to design and implement energy-efficient solutions, reducing operational friction and enhancing stakeholder relationships.",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.24933333333333338
           },
           {
             "job_id": "exp_nonsto_b408ff",
@@ -79,7 +174,8 @@
               "primary_value": null,
               "type": null,
               "multiplier": 0.8
-            }
+            },
+            "has_named_entity": false
           },
           {
             "job_id": "exp_2nanax_aa1744",
@@ -91,14 +187,15 @@
               "type": "revenue",
               "multiplier": 1.4
             },
-            "score": 0.03966666666666666
+            "score": 0.03966666666666666,
+            "has_named_entity": false
           }
         ],
         "transferability_vector": [
+          "Stakeholder Management",
           "Account Management",
-          "B2B Sales",
-          "Change Management",
-          "Customer Success"
+          "Customer Success",
+          "Partnership Development"
         ]
       },
       {
@@ -117,7 +214,8 @@
               "primary_value": 22.0,
               "type": "percentage",
               "multiplier": 1.3
-            }
+            },
+            "has_named_entity": false
           }
         ]
       },
@@ -125,8 +223,21 @@
         "id": "sk_parallel_ind",
         "label": "Parallel Indicator Analysis",
         "type": "inferred",
-        "strength_score": 0.289,
+        "strength_score": 0.397,
         "evidence": [
+          {
+            "job_id": "exp_nonsto_b408ff",
+            "context": "Conducted a thorough analysis of parallel indicators to derive actionable market insights, enabling proactive targeting of emerging business clusters and talent pools, and driving a significant increase in revenue.",
+            "context_scale": 1.4,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": null,
+              "type": "geographic_scope",
+              "multiplier": 1.2
+            },
+            "has_named_entity": false,
+            "score": 0.3919999999999999
+          },
           {
             "job_id": "exp_nonsto_b408ff",
             "context": "Derived actionable market insights through the analysis of emerging business clusters.",
@@ -137,7 +248,34 @@
               "primary_value": null,
               "type": "geographic_scope",
               "multiplier": 1.2
-            }
+            },
+            "has_named_entity": false
+          },
+          {
+            "job_id": "exp_nonsto_6b5d4c",
+            "context": "Developed a predictive lead modeling framework to identify high-potential talent pools",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.2933333333333334
+          },
+          {
+            "job_id": "exp_ecosav_1c2b0e",
+            "context": "Utilized data-driven approaches to optimize territory coverage, pinpointing high-potential demographic zones and enhancing daily close rates through informed sales engagement.",
+            "context_scale": 1.2,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.032
           },
           {
             "job_id": "exp_ecosav_1c2b0e",
@@ -149,27 +287,41 @@
               "type": null,
               "multiplier": 0.8
             },
-            "score": 0.02933333333333334
+            "score": 0.02933333333333334,
+            "has_named_entity": false
           }
         ],
         "transferability_vector": [
+          "Data Analysis",
           "Market Research",
-          "Competitive Analysis",
-          "Data Analytics",
-          "Business Intelligence"
+          "Business Intelligence",
+          "Predictive Modeling"
         ]
       },
       {
         "id": "sk_161883",
         "label": "Consultative Selling Methodology",
         "transferability_vector": [
+          "Sales Strategy",
           "B2B Sales",
-          "Revenue Operations",
-          "Sales Enablement",
-          "Account Management"
+          "Account Management",
+          "Revenue Operations"
         ],
         "type": "inferred",
         "evidence": [
+          {
+            "job_id": "exp_ecosav_485c1b",
+            "context": "Developed and executed targeted direct-sales campaigns",
+            "context_scale": 1.0,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.26666666666666666
+          },
           {
             "job_id": "exp_ecosav_1c2b0e",
             "context": "Executed targeted direct-sales campaigns, consistently exceeding performance targets by 150% and closing $120K in new contracts",
@@ -180,7 +332,21 @@
               "type": "revenue",
               "multiplier": 1.3
             },
-            "score": 0.04766666666666668
+            "score": 0.04766666666666668,
+            "has_named_entity": false
+          },
+          {
+            "job_id": "exp_2nanax_aa1744",
+            "context": "Integrated AI-powered tools into the workflow, streamlining macro analysis of customer interaction data and providing actionable insights to inform sales strategy.",
+            "context_scale": 1.3,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": null,
+              "type": "geographic_scope",
+              "multiplier": 1.2
+            },
+            "has_named_entity": true,
+            "score": 0.044199999999999996
           },
           {
             "job_id": "exp_2nanax_aa1744",
@@ -192,19 +358,33 @@
               "type": "revenue",
               "multiplier": 1.4
             },
-            "score": 0.03966666666666666
+            "score": 0.03966666666666666,
+            "has_named_entity": false
+          },
+          {
+            "job_id": "exp_ecosav_1c2b0e",
+            "context": "Utilized data-driven approaches to optimize territory coverage, pinpointing high-potential demographic zones and enhancing daily close rates through informed sales engagement.",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.02933333333333334
           }
         ],
-        "strength_score": 0.046
+        "strength_score": 0.238
       },
       {
         "id": "sk_5f1181",
         "label": "Objection Handling & Value Reframing",
         "transferability_vector": [
-          "Sales Enablement",
+          "Sales Strategy",
           "B2B Sales",
-          "Customer Success",
-          "Account Management"
+          "Account Management",
+          "Negotiation"
         ],
         "type": "inferred",
         "evidence": [
@@ -218,7 +398,34 @@
               "type": "percentage",
               "multiplier": 1.3
             },
-            "score": 0.40516666666666673
+            "score": 0.4862000000000001,
+            "has_named_entity": true
+          },
+          {
+            "job_id": "exp_ecosav_485c1b",
+            "context": "Developed and executed targeted direct-sales campaigns",
+            "context_scale": 1.0,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.26666666666666666
+          },
+          {
+            "job_id": "exp_ecosav_1c2b0e",
+            "context": "Spearheaded targeted direct-sales campaigns leveraging geospatial intelligence, yielding a 150% performance uplift and securing $120K in new contracts.",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 120000.0,
+              "type": "revenue",
+              "multiplier": 1.3
+            },
+            "has_named_entity": false,
+            "score": 0.04766666666666668
           },
           {
             "job_id": "exp_2nanax_aa1744",
@@ -230,10 +437,24 @@
               "type": "geographic_scope",
               "multiplier": 1.2
             },
-            "score": 0.033999999999999996
+            "score": 0.040799999999999996,
+            "has_named_entity": true
+          },
+          {
+            "job_id": "exp_2nanax_aa1744",
+            "context": "Developed a scalable outbound pipeline, penetrating targeted new international markets and driving $500k in net global revenue through existing accounts.",
+            "context_scale": 1.2,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 500000.0,
+              "type": "revenue",
+              "multiplier": 1.4
+            },
+            "has_named_entity": false,
+            "score": 0.03966666666666666
           }
         ],
-        "strength_score": 0.349
+        "strength_score": 0.453
       },
       {
         "id": "sk_73d2cd",
@@ -241,8 +462,8 @@
         "transferability_vector": [
           "Revenue Operations",
           "Pricing Strategy",
-          "Financial Analysis",
-          "Commercial Operations"
+          "Cost Management",
+          "Financial Analysis"
         ],
         "type": "inferred",
         "evidence": [
@@ -256,7 +477,47 @@
               "type": "percentage",
               "multiplier": 1.3
             },
-            "score": 0.40516666666666673
+            "score": 0.40516666666666673,
+            "has_named_entity": false
+          },
+          {
+            "job_id": "exp_limpid_402018",
+            "context": "Analyzed client energy ecosystems, pinpointing operational inefficiencies and implementing targeted interventions",
+            "context_scale": 1.0,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.26666666666666666
+          },
+          {
+            "job_id": "exp_limpid_5c9241",
+            "context": "Conducted a thorough analysis of client energy ecosystems, identifying areas for improvement and delivering targeted interventions to drive cost savings.",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.24933333333333338
+          },
+          {
+            "job_id": "exp_2nanax_aa1744",
+            "context": "Implemented a centralized pricing and automated data-entry tool, eliminating 7-8 hours of manual data entry per week and reducing quote turnaround time by 80%.",
+            "context_scale": 1.3,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 80.0,
+              "type": "percentage",
+              "multiplier": 1.3
+            },
+            "has_named_entity": false,
+            "score": 0.03990277777777777
           },
           {
             "job_id": "exp_2nanax_aa1744",
@@ -268,22 +529,36 @@
               "type": "geographic_scope",
               "multiplier": 1.2
             },
-            "score": 0.033999999999999996
+            "score": 0.033999999999999996,
+            "has_named_entity": false
           }
         ],
-        "strength_score": 0.349
+        "strength_score": 0.397
       },
       {
         "id": "sk_52f8e1",
         "label": "Human-in-the-Loop (HITL) Design",
         "transferability_vector": [
-          "Product Design",
-          "User Experience",
-          "Human-Computer Interaction",
-          "Design Thinking"
+          "UX Design",
+          "Human-Centered Design",
+          "Product Development",
+          "Innovation Management"
         ],
         "type": "inferred",
         "evidence": [
+          {
+            "job_id": "exp_freela_42d8bc",
+            "context": "Developed immersive brand experiences leveraging Human-in-the-Loop (HITL) design, yielding a 30% boost in stakeholder satisfaction.",
+            "context_scale": 1.3,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 30.0,
+              "type": "percentage",
+              "multiplier": 1.3
+            },
+            "has_named_entity": true,
+            "score": 0.676
+          },
           {
             "job_id": "exp_freela_42d8bc",
             "context": "Engineered full-funnel customer acquisition strategies, transforming static creative assets into automated revenue engine",
@@ -294,7 +569,34 @@
               "type": "geographic_scope",
               "multiplier": 1.2
             },
-            "score": 0.4799999999999999
+            "score": 0.4799999999999999,
+            "has_named_entity": false
+          },
+          {
+            "job_id": "exp_freela_6ea474",
+            "context": "Streamlined product design workflows through AI-driven generative workflows",
+            "context_scale": 1.2,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": true,
+            "score": 0.384
+          },
+          {
+            "job_id": "exp_limpid_5c9241",
+            "context": "Collaborated with cross-functional teams to design and implement energy-efficient solutions, reducing operational friction and enhancing stakeholder relationships.",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.24933333333333338
           },
           {
             "job_id": "exp_ecosav_1c2b0e",
@@ -306,22 +608,36 @@
               "type": null,
               "multiplier": 0.8
             },
-            "score": 0.02933333333333334
+            "score": 0.02933333333333334,
+            "has_named_entity": false
           }
         ],
-        "strength_score": 0.412
+        "strength_score": 0.672
       },
       {
         "id": "sk_4bc141",
         "label": "Predictive Lead Modeling",
         "transferability_vector": [
           "Lead Generation",
-          "Sales Enablement",
-          "Marketing Automation",
-          "Data Analytics"
+          "Predictive Analytics",
+          "Sales Strategy",
+          "Marketing Automation"
         ],
         "type": "inferred",
         "evidence": [
+          {
+            "job_id": "exp_nonsto_b408ff",
+            "context": "Developed and executed a tailored market mapping strategy to identify high-value talent clusters, leveraging predictive lead modeling to drive a 30% increase in lead-to-close ratios and generate 80k/year revenue.",
+            "context_scale": 1.4,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 80000.0,
+              "type": "revenue",
+              "multiplier": 1.4
+            },
+            "has_named_entity": false,
+            "score": 0.4573333333333332
+          },
           {
             "job_id": "exp_nonsto_b408ff",
             "context": "Derived actionable market insights through the analysis of parallel indicators, enabling the proactive targeting of emerging business clusters and talent pools",
@@ -332,7 +648,34 @@
               "type": "geographic_scope",
               "multiplier": 1.2
             },
-            "score": 0.33599999999999997
+            "score": 0.33599999999999997,
+            "has_named_entity": false
+          },
+          {
+            "job_id": "exp_nonsto_6b5d4c",
+            "context": "Developed a predictive lead modeling framework to identify high-potential talent pools",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.2933333333333334
+          },
+          {
+            "job_id": "exp_ecosav_485c1b",
+            "context": "Collaborated with cross-functional teams to design and implement data-driven sales strategies",
+            "context_scale": 1.0,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.26666666666666666
           },
           {
             "job_id": "exp_ecosav_1c2b0e",
@@ -344,22 +687,49 @@
               "type": "revenue",
               "multiplier": 1.3
             },
-            "score": 0.04766666666666668
+            "score": 0.04766666666666668,
+            "has_named_entity": false
+          },
+          {
+            "job_id": "exp_ecosav_1c2b0e",
+            "context": "Utilized data-driven approaches to optimize territory coverage, pinpointing high-potential demographic zones and enhancing daily close rates through informed sales engagement.",
+            "context_scale": 1.2,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.032
           }
         ],
-        "strength_score": 0.292
+        "strength_score": 0.464
       },
       {
         "id": "sk_10cfa2",
         "label": "CRM Automation",
         "transferability_vector": [
-          "Sales Operations",
+          "Sales Automation",
           "Customer Relationship Management",
           "Marketing Automation",
-          "Data Integration"
+          "Data Management"
         ],
         "type": "inferred",
         "evidence": [
+          {
+            "job_id": "exp_ecosav_485c1b",
+            "context": "Optimized sales workflows through the migration of legacy paper systems to digital tools",
+            "context_scale": 1.0,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.26666666666666666
+          },
           {
             "job_id": "exp_2nanax_aa1744",
             "context": "Integrated AI tools to workflow to streamline macro analyze of customer interaction data, providing actionable insights to the sales team",
@@ -370,7 +740,34 @@
               "type": "geographic_scope",
               "multiplier": 1.2
             },
-            "score": 0.033999999999999996
+            "score": 0.040799999999999996,
+            "has_named_entity": true
+          },
+          {
+            "job_id": "exp_2nanax_aa1744",
+            "context": "Implemented a centralized pricing and automated data-entry tool, eliminating 7-8 hours of manual data entry per week and reducing quote turnaround time by 80%.",
+            "context_scale": 1.3,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 80.0,
+              "type": "percentage",
+              "multiplier": 1.3
+            },
+            "has_named_entity": false,
+            "score": 0.03990277777777777
+          },
+          {
+            "job_id": "exp_ecosav_1c2b0e",
+            "context": "Developed and executed digital transformation strategies for local market mapping, migrating legacy systems to digital tools, resulting in 5 hours/week/employee time savings across sales teams.",
+            "context_scale": 1.2,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.032
           },
           {
             "job_id": "exp_ecosav_1c2b0e",
@@ -382,22 +779,62 @@
               "type": null,
               "multiplier": 0.8
             },
-            "score": 0.02933333333333334
+            "score": 0.02933333333333334,
+            "has_named_entity": false
           }
         ],
-        "strength_score": 0.033
+        "strength_score": 0.237
       },
       {
         "id": "sk_022710",
         "label": "Customer Onboarding Systems",
         "transferability_vector": [
-          "Customer Success",
-          "Onboarding Process",
+          "Customer Onboarding",
           "Customer Experience",
-          "User Adoption"
+          "Account Management",
+          "Retention Strategy"
         ],
         "type": "inferred",
         "evidence": [
+          {
+            "job_id": "exp_freela_42d8bc",
+            "context": "Developed immersive brand experiences leveraging Human-in-the-Loop (HITL) design, yielding a 30% boost in stakeholder satisfaction.",
+            "context_scale": 1.2,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 30.0,
+              "type": "percentage",
+              "multiplier": 1.3
+            },
+            "has_named_entity": true,
+            "score": 0.624
+          },
+          {
+            "job_id": "exp_ecosav_485c1b",
+            "context": "Optimized sales workflows through the migration of legacy paper systems to digital tools",
+            "context_scale": 1.0,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.26666666666666666
+          },
+          {
+            "job_id": "exp_limpid_5c9241",
+            "context": "Collaborated with cross-functional teams to design and implement energy-efficient solutions, reducing operational friction and enhancing stakeholder relationships.",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.24933333333333338
+          },
           {
             "job_id": "exp_ecosav_1c2b0e",
             "context": "Executed targeted direct-sales campaigns, consistently exceeding performance targets by 150% and closing $120K in new contracts",
@@ -408,7 +845,8 @@
               "type": "revenue",
               "multiplier": 1.3
             },
-            "score": 0.04766666666666668
+            "score": 0.04766666666666668,
+            "has_named_entity": false
           },
           {
             "job_id": "exp_2nanax_aa1744",
@@ -420,19 +858,20 @@
               "type": "geographic_scope",
               "multiplier": 1.2
             },
-            "score": 0.033999999999999996
+            "score": 0.040799999999999996,
+            "has_named_entity": true
           }
         ],
-        "strength_score": 0.045
+        "strength_score": 0.584
       },
       {
         "id": "sk_2f5b09",
         "label": "Conflict Resolution & Crisis Management",
         "transferability_vector": [
-          "Account Management",
-          "Customer Success",
           "Conflict Resolution",
-          "Crisis Management"
+          "Crisis Management",
+          "Stakeholder Management",
+          "Risk Management"
         ],
         "type": "inferred",
         "evidence": [
@@ -446,7 +885,8 @@
               "type": "percentage",
               "multiplier": 1.3
             },
-            "score": 0.44199999999999995
+            "score": 0.5303999999999999,
+            "has_named_entity": true
           },
           {
             "job_id": "exp_nonsto_b408ff",
@@ -458,10 +898,50 @@
               "type": "percentage",
               "multiplier": 1.3
             },
-            "score": 0.33366666666666667
+            "score": 0.33366666666666667,
+            "has_named_entity": false
+          },
+          {
+            "job_id": "exp_nonsto_b408ff",
+            "context": "Conducted a thorough analysis of parallel indicators to derive actionable market insights, enabling proactive targeting of emerging business clusters and talent pools, and driving a significant increase in revenue.",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": null,
+              "type": "geographic_scope",
+              "multiplier": 1.2
+            },
+            "has_named_entity": false,
+            "score": 0.308
+          },
+          {
+            "job_id": "exp_nonsto_6b5d4c",
+            "context": "Conducted a conflict resolution analysis to optimize the hiring pipeline",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.2933333333333334
+          },
+          {
+            "job_id": "exp_limpid_5c9241",
+            "context": "Collaborated with cross-functional teams to design and implement energy-efficient solutions, reducing operational friction and enhancing stakeholder relationships.",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.24933333333333338
           }
         ],
-        "strength_score": 0.418
+        "strength_score": 0.533
       },
       {
         "id": "sk_721f61",
@@ -469,11 +949,24 @@
         "transferability_vector": [
           "Revenue Growth",
           "Expansion Strategy",
-          "Financial Modeling",
-          "Business Development"
+          "Market Analysis",
+          "Financial Modeling"
         ],
         "type": "inferred",
         "evidence": [
+          {
+            "job_id": "exp_freela_6ea474",
+            "context": "Engineered full-funnel customer acquisition strategies, transforming static creative assets into automated revenue engines",
+            "context_scale": 1.2,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": null,
+              "type": "geographic_scope",
+              "multiplier": 1.2
+            },
+            "has_named_entity": false,
+            "score": 0.4799999999999999
+          },
           {
             "job_id": "exp_limpid_5c9241",
             "context": "Audited client energy ecosystems to identify operational friction, delivering strategic interventions that reduced annual overhead costs by an average of 13%",
@@ -484,7 +977,34 @@
               "type": "percentage",
               "multiplier": 1.3
             },
-            "score": 0.40516666666666673
+            "score": 0.40516666666666673,
+            "has_named_entity": false
+          },
+          {
+            "job_id": "exp_ecosav_1c2b0e",
+            "context": "Spearheaded targeted direct-sales campaigns leveraging geospatial intelligence, yielding a 150% performance uplift and securing $120K in new contracts.",
+            "context_scale": 1.2,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 120000.0,
+              "type": "revenue",
+              "multiplier": 1.3
+            },
+            "has_named_entity": false,
+            "score": 0.052000000000000005
+          },
+          {
+            "job_id": "exp_2nanax_aa1744",
+            "context": "Developed a scalable outbound pipeline, penetrating targeted new international markets and driving $500k in net global revenue through existing accounts.",
+            "context_scale": 1.3,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 500000.0,
+              "type": "revenue",
+              "multiplier": 1.4
+            },
+            "has_named_entity": false,
+            "score": 0.04297222222222222
           },
           {
             "job_id": "exp_2nanax_aa1744",
@@ -496,20 +1016,16 @@
               "type": "revenue",
               "multiplier": 1.4
             },
-            "score": 0.03966666666666666
+            "score": 0.03966666666666666,
+            "has_named_entity": false
           }
         ],
-        "strength_score": 0.349
+        "strength_score": 0.466
       },
       {
         "id": "sk_9e2c59",
         "label": "Improv Comedy",
-        "transferability_vector": [
-          "Creative Problem Solving",
-          "Public Speaking",
-          "Storytelling",
-          "Team Building"
-        ],
+        "transferability_vector": [],
         "type": "inferred",
         "evidence": [
           {
@@ -522,7 +1038,8 @@
               "type": "geographic_scope",
               "multiplier": 1.2
             },
-            "score": 0.4799999999999999
+            "score": 0.4799999999999999,
+            "has_named_entity": false
           },
           {
             "job_id": "exp_ecosav_1c2b0e",
@@ -534,7 +1051,8 @@
               "type": null,
               "multiplier": 0.8
             },
-            "score": 0.02933333333333334
+            "score": 0.02933333333333334,
+            "has_named_entity": false
           }
         ],
         "strength_score": 0.412
@@ -543,13 +1061,26 @@
         "id": "sk_c9a1e9",
         "label": "Cognitive Bias Optimization (UX/UI)",
         "transferability_vector": [
-          "User Experience",
-          "Human-Computer Interaction",
-          "Design Thinking",
-          "Cognitive Psychology"
+          "UX Design",
+          "Human-Centered Design",
+          "Product Development",
+          "Innovation Management"
         ],
         "type": "inferred",
         "evidence": [
+          {
+            "job_id": "exp_freela_42d8bc",
+            "context": "Developed immersive brand experiences leveraging Human-in-the-Loop (HITL) design, yielding a 30% boost in stakeholder satisfaction.",
+            "context_scale": 1.3,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 30.0,
+              "type": "percentage",
+              "multiplier": 1.3
+            },
+            "has_named_entity": true,
+            "score": 0.676
+          },
           {
             "job_id": "exp_freela_42d8bc",
             "context": "Engineered full-funnel customer acquisition strategies, transforming static creative assets into automated revenue engine",
@@ -560,7 +1091,34 @@
               "type": "geographic_scope",
               "multiplier": 1.2
             },
-            "score": 0.4799999999999999
+            "score": 0.4799999999999999,
+            "has_named_entity": false
+          },
+          {
+            "job_id": "exp_freela_6ea474",
+            "context": "Streamlined product design workflows through AI-driven generative workflows",
+            "context_scale": 1.2,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": true,
+            "score": 0.384
+          },
+          {
+            "job_id": "exp_limpid_5c9241",
+            "context": "Collaborated with cross-functional teams to design and implement energy-efficient solutions, reducing operational friction and enhancing stakeholder relationships.",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.24933333333333338
           },
           {
             "job_id": "exp_ecosav_1c2b0e",
@@ -572,22 +1130,36 @@
               "type": null,
               "multiplier": 0.8
             },
-            "score": 0.02933333333333334
+            "score": 0.02933333333333334,
+            "has_named_entity": false
           }
         ],
-        "strength_score": 0.412
+        "strength_score": 0.672
       },
       {
         "id": "sk_64c78b",
         "label": "Visual Persuasion Frameworks",
         "transferability_vector": [
-          "Marketing Strategy",
           "Visual Design",
-          "Storytelling",
-          "Brand Identity"
+          "Persuasion Strategy",
+          "Marketing Strategy",
+          "Brand Development"
         ],
         "type": "inferred",
         "evidence": [
+          {
+            "job_id": "exp_freela_42d8bc",
+            "context": "Crafted strategic visual persuasion frameworks that drove a 40% increase in sales conversions through targeted customer acquisition.",
+            "context_scale": 1.4,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 40.0,
+              "type": "percentage",
+              "multiplier": 1.4
+            },
+            "has_named_entity": false,
+            "score": 0.6533333333333332
+          },
           {
             "job_id": "exp_freela_42d8bc",
             "context": "Engineered full-funnel customer acquisition strategies, transforming static creative assets into automated revenue engine",
@@ -598,7 +1170,34 @@
               "type": "geographic_scope",
               "multiplier": 1.2
             },
-            "score": 0.4799999999999999
+            "score": 0.4799999999999999,
+            "has_named_entity": false
+          },
+          {
+            "job_id": "exp_ecosav_485c1b",
+            "context": "Collaborated with cross-functional teams to design and implement data-driven sales strategies",
+            "context_scale": 1.0,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.26666666666666666
+          },
+          {
+            "job_id": "exp_ecosav_1c2b0e",
+            "context": "Spearheaded targeted direct-sales campaigns leveraging geospatial intelligence, yielding a 150% performance uplift and securing $120K in new contracts.",
+            "context_scale": 1.2,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 120000.0,
+              "type": "revenue",
+              "multiplier": 1.3
+            },
+            "has_named_entity": false,
+            "score": 0.052000000000000005
           },
           {
             "job_id": "exp_ecosav_1c2b0e",
@@ -610,22 +1209,62 @@
               "type": "revenue",
               "multiplier": 1.3
             },
-            "score": 0.04766666666666668
+            "score": 0.04766666666666668,
+            "has_named_entity": false
           }
         ],
-        "strength_score": 0.414
+        "strength_score": 0.637
       },
       {
         "id": "sk_989dd9",
         "label": "Frictionless User Journey Mapping",
         "transferability_vector": [
+          "UX Design",
           "User Experience",
           "Customer Journey Mapping",
-          "Process Optimization",
-          "Service Design"
+          "Process Optimization"
         ],
         "type": "inferred",
         "evidence": [
+          {
+            "job_id": "exp_freela_42d8bc",
+            "context": "Developed immersive brand experiences leveraging Human-in-the-Loop (HITL) design, yielding a 30% boost in stakeholder satisfaction.",
+            "context_scale": 1.3,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 30.0,
+              "type": "percentage",
+              "multiplier": 1.3
+            },
+            "has_named_entity": true,
+            "score": 0.676
+          },
+          {
+            "job_id": "exp_freela_6ea474",
+            "context": "Streamlined product design workflows through AI-driven generative workflows",
+            "context_scale": 1.2,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": true,
+            "score": 0.384
+          },
+          {
+            "job_id": "exp_limpid_5c9241",
+            "context": "Collaborated with cross-functional teams to design and implement energy-efficient solutions, reducing operational friction and enhancing stakeholder relationships.",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.24933333333333338
+          },
           {
             "job_id": "exp_2nanax_aa1744",
             "context": "Integrated AI tools to workflow to streamline macro analyze of customer interaction data, providing actionable insights to the sales team",
@@ -636,7 +1275,8 @@
               "type": "geographic_scope",
               "multiplier": 1.2
             },
-            "score": 0.033999999999999996
+            "score": 0.040799999999999996,
+            "has_named_entity": true
           },
           {
             "job_id": "exp_ecosav_1c2b0e",
@@ -648,22 +1288,36 @@
               "type": null,
               "multiplier": 0.8
             },
-            "score": 0.02933333333333334
+            "score": 0.02933333333333334,
+            "has_named_entity": false
           }
         ],
-        "strength_score": 0.033
+        "strength_score": 0.642
       },
       {
         "id": "sk_d2ea90",
         "label": "Rapid Concept Prototyping (2D/3D)",
         "transferability_vector": [
-          "Product Design",
-          "Prototyping",
-          "Rapid Prototyping",
-          "Design Thinking"
+          "Product Development",
+          "Innovation Management",
+          "Design Thinking",
+          "Prototyping"
         ],
         "type": "inferred",
         "evidence": [
+          {
+            "job_id": "exp_freela_42d8bc",
+            "context": "Developed immersive brand experiences leveraging Human-in-the-Loop (HITL) design, yielding a 30% boost in stakeholder satisfaction.",
+            "context_scale": 1.3,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 30.0,
+              "type": "percentage",
+              "multiplier": 1.3
+            },
+            "has_named_entity": true,
+            "score": 0.676
+          },
           {
             "job_id": "exp_freela_42d8bc",
             "context": "Engineered full-funnel customer acquisition strategies, transforming static creative assets into automated revenue engine",
@@ -674,7 +1328,34 @@
               "type": "geographic_scope",
               "multiplier": 1.2
             },
-            "score": 0.4799999999999999
+            "score": 0.4799999999999999,
+            "has_named_entity": false
+          },
+          {
+            "job_id": "exp_freela_6ea474",
+            "context": "Streamlined product design workflows through AI-driven generative workflows",
+            "context_scale": 1.2,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": true,
+            "score": 0.384
+          },
+          {
+            "job_id": "exp_limpid_5c9241",
+            "context": "Collaborated with cross-functional teams to design and implement energy-efficient solutions, reducing operational friction and enhancing stakeholder relationships.",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.24933333333333338
           },
           {
             "job_id": "exp_ecosav_1c2b0e",
@@ -686,10 +1367,11 @@
               "type": null,
               "multiplier": 0.8
             },
-            "score": 0.02933333333333334
+            "score": 0.02933333333333334,
+            "has_named_entity": false
           }
         ],
-        "strength_score": 0.412
+        "strength_score": 0.672
       },
       {
         "id": "sk_6406a3",
@@ -712,7 +1394,8 @@
               "type": "percentage",
               "multiplier": 1.3
             },
-            "score": 0.44199999999999995
+            "score": 0.5303999999999999,
+            "has_named_entity": true
           },
           {
             "job_id": "exp_nonsto_b408ff",
@@ -724,10 +1407,11 @@
               "type": "percentage",
               "multiplier": 1.3
             },
-            "score": 0.33366666666666667
+            "score": 0.33366666666666667,
+            "has_named_entity": false
           }
         ],
-        "strength_score": 0.418
+        "strength_score": 0.493
       },
       {
         "id": "sk_e61c12",
@@ -750,7 +1434,8 @@
               "type": "geographic_scope",
               "multiplier": 1.2
             },
-            "score": 0.4799999999999999
+            "score": 0.4799999999999999,
+            "has_named_entity": false
           },
           {
             "job_id": "exp_ecosav_1c2b0e",
@@ -762,7 +1447,8 @@
               "type": null,
               "multiplier": 0.8
             },
-            "score": 0.02933333333333334
+            "score": 0.02933333333333334,
+            "has_named_entity": false
           }
         ],
         "strength_score": 0.412
@@ -788,7 +1474,8 @@
               "type": "percentage",
               "multiplier": 1.3
             },
-            "score": 0.44199999999999995
+            "score": 0.44199999999999995,
+            "has_named_entity": false
           },
           {
             "job_id": "exp_nonsto_b408ff",
@@ -800,10 +1487,369 @@
               "type": "geographic_scope",
               "multiplier": 1.2
             },
-            "score": 0.308
+            "score": 0.308,
+            "has_named_entity": false
           }
         ],
         "strength_score": 0.415
+      },
+      {
+        "id": "sk_088fa5",
+        "label": "Growth Engineering & AI Leverage",
+        "transferability_vector": [
+          "Growth Strategy",
+          "AI Implementation",
+          "Data-Driven Decision Making",
+          "Innovation Management"
+        ],
+        "type": "inferred",
+        "evidence": [
+          {
+            "job_id": "exp_freela_42d8bc",
+            "context": "Designed scalable brand architecture frameworks, integrating AI-driven workflows to reduce creative overhead by 80%.",
+            "context_scale": 1.4,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 80.0,
+              "type": "percentage",
+              "multiplier": 1.3
+            },
+            "has_named_entity": true,
+            "score": 0.7279999999999999
+          },
+          {
+            "job_id": "exp_freela_6ea474",
+            "context": "Streamlined product design workflows through AI-driven generative workflows",
+            "context_scale": 1.2,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": true,
+            "score": 0.384
+          },
+          {
+            "job_id": "exp_2nanax_6e8693",
+            "context": "Developed and implemented a data-driven sales strategy, leveraging AI-driven insights",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": true,
+            "score": 0.35200000000000004
+          },
+          {
+            "job_id": "exp_2nanax_aa1744",
+            "context": "Integrated AI-powered tools into the workflow, streamlining macro analysis of customer interaction data and providing actionable insights to inform sales strategy.",
+            "context_scale": 1.3,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": null,
+              "type": "geographic_scope",
+              "multiplier": 1.2
+            },
+            "has_named_entity": true,
+            "score": 0.044199999999999996
+          }
+        ],
+        "strength_score": 0.692
+      },
+      {
+        "id": "sk_adcddb",
+        "label": "Strategic B2B Sales & Negotiation",
+        "transferability_vector": [
+          "B2B Sales",
+          "Revenue Operations",
+          "Account Management",
+          "Sales Strategy"
+        ],
+        "type": "inferred",
+        "evidence": [
+          {
+            "job_id": "exp_2nanax_6e8693",
+            "context": "Developed and implemented a data-driven sales strategy, leveraging AI-driven insights",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": true,
+            "score": 0.35200000000000004
+          },
+          {
+            "job_id": "exp_ecosav_485c1b",
+            "context": "Developed and executed targeted direct-sales campaigns",
+            "context_scale": 1.0,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.26666666666666666
+          },
+          {
+            "job_id": "exp_ecosav_1c2b0e",
+            "context": "Spearheaded targeted direct-sales campaigns leveraging geospatial intelligence, yielding a 150% performance uplift and securing $120K in new contracts.",
+            "context_scale": 1.2,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 120000.0,
+              "type": "revenue",
+              "multiplier": 1.3
+            },
+            "has_named_entity": false,
+            "score": 0.052000000000000005
+          },
+          {
+            "job_id": "exp_2nanax_aa1744",
+            "context": "Developed a scalable outbound pipeline, penetrating targeted new international markets and driving $500k in net global revenue through existing accounts.",
+            "context_scale": 1.5,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 500000.0,
+              "type": "revenue",
+              "multiplier": 1.4
+            },
+            "has_named_entity": false,
+            "score": 0.049583333333333326
+          }
+        ],
+        "strength_score": 0.339
+      },
+      {
+        "id": "sk_80649f",
+        "label": "Customer Success & Lifecycle Excellence",
+        "transferability_vector": [
+          "Customer Success",
+          "Account Management",
+          "Customer Experience",
+          "Retention Strategy"
+        ],
+        "type": "inferred",
+        "evidence": [
+          {
+            "job_id": "exp_freela_42d8bc",
+            "context": "Developed immersive brand experiences leveraging Human-in-the-Loop (HITL) design, yielding a 30% boost in stakeholder satisfaction.",
+            "context_scale": 1.2,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 30.0,
+              "type": "percentage",
+              "multiplier": 1.3
+            },
+            "has_named_entity": true,
+            "score": 0.624
+          },
+          {
+            "job_id": "exp_2nanax_6e8693",
+            "context": "Utilized AI-driven operational leverage to optimize sales processes, improve conversion rates, and enhance customer retention",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": null,
+              "type": "geographic_scope",
+              "multiplier": 1.2
+            },
+            "has_named_entity": true,
+            "score": 0.528
+          },
+          {
+            "job_id": "exp_limpid_5c9241",
+            "context": "Collaborated with cross-functional teams to design and implement energy-efficient solutions, reducing operational friction and enhancing stakeholder relationships.",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.24933333333333338
+          }
+        ],
+        "strength_score": 0.614
+      },
+      {
+        "id": "sk_aee7e7",
+        "label": "Technical & Behavioral Design",
+        "transferability_vector": [
+          "UX Design",
+          "Human-Centered Design",
+          "Product Development",
+          "Innovation Management"
+        ],
+        "type": "inferred",
+        "evidence": [
+          {
+            "job_id": "exp_freela_42d8bc",
+            "context": "Developed immersive brand experiences leveraging Human-in-the-Loop (HITL) design, yielding a 30% boost in stakeholder satisfaction.",
+            "context_scale": 1.3,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 30.0,
+              "type": "percentage",
+              "multiplier": 1.3
+            },
+            "has_named_entity": true,
+            "score": 0.676
+          },
+          {
+            "job_id": "exp_freela_6ea474",
+            "context": "Streamlined product design workflows through AI-driven generative workflows",
+            "context_scale": 1.2,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": true,
+            "score": 0.384
+          },
+          {
+            "job_id": "exp_limpid_5c9241",
+            "context": "Collaborated with cross-functional teams to design and implement energy-efficient solutions, reducing operational friction and enhancing stakeholder relationships.",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.24933333333333338
+          }
+        ],
+        "strength_score": 0.639
+      },
+      {
+        "id": "sk_ac3b96",
+        "label": "Design d’interface utilisateur",
+        "transferability_vector": [
+          "User Experience (UX) Design",
+          "Digital Product Development",
+          "Front-end Development",
+          "Human-Computer Interaction"
+        ],
+        "type": "inferred",
+        "evidence": [
+          {
+            "job_id": "exp_minuit_a2be1d",
+            "context": "Stage en design web et mobile",
+            "context_scale": 1.2,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.32
+          },
+          {
+            "job_id": "exp_pixeld_98b22e",
+            "context": "Stage en webdesign et branding",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.2933333333333334
+          }
+        ],
+        "strength_score": 0.309
+      },
+      {
+        "id": "sk_cb3a87",
+        "label": "Conception d’applications mobiles",
+        "transferability_vector": [
+          "Mobile App Development",
+          "Digital Product Development",
+          "User Experience (UX) Design",
+          "Agile Development Methodologies"
+        ],
+        "type": "inferred",
+        "evidence": [
+          {
+            "job_id": "exp_minuit_a2be1d",
+            "context": "Stage en design web et mobile",
+            "context_scale": 1.2,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.32
+          },
+          {
+            "job_id": "exp_brunem_ca3cd2",
+            "context": "Stage en webdesign",
+            "context_scale": 1.0,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.26666666666666666
+          }
+        ],
+        "strength_score": 0.306
+      },
+      {
+        "id": "sk_8a11ab",
+        "label": "Wireframing",
+        "transferability_vector": [
+          "User Experience (UX) Design",
+          "User Interface (UI) Design",
+          "Digital Product Development",
+          "Information Architecture"
+        ],
+        "type": "inferred",
+        "evidence": [
+          {
+            "job_id": "exp_minuit_a2be1d",
+            "context": "Stage en design web et mobile",
+            "context_scale": 1.2,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.32
+          },
+          {
+            "job_id": "exp_pixeld_98b22e",
+            "context": "Stage en webdesign et branding",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.2933333333333334
+          }
+        ],
+        "strength_score": 0.309
       }
     ]
   }

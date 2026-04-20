@@ -1,5 +1,5 @@
 # --- START OF FILE config.py ---
-import streamlit as st
+import os
 
 ACCESS_TIERS = {
     "free": {
@@ -28,17 +28,20 @@ ACCESS_TIERS = {
     }
 }
 
-def get_user_tier() -> str:
-    """Single function to determine tier. Swap this for DB lookup later."""
-    return st.session_state.get("user_tier", "free")
+def get_user_tier(override_tier: str = None) -> str:
+    """Single function to determine tier. Swap this for DB/Token lookup later."""
+    if override_tier:
+        return override_tier
+    # For local development, default to pro. In production, extract from API request.
+    return os.environ.get("DEFAULT_USER_TIER", "pro")
 
-def can(feature: str) -> bool:
+def can(feature: str, user_tier: str = None) -> bool:
     """Feature gate check. Use this everywhere."""
-    tier = get_user_tier()
+    tier = get_user_tier(user_tier)
     return ACCESS_TIERS.get(tier, ACCESS_TIERS["free"]).get(feature, False)
 
-def get_limit(feature: str):
+def get_limit(feature: str, user_tier: str = None):
     """Returns limit value or None for unlimited."""
-    tier = get_user_tier()
+    tier = get_user_tier(user_tier)
     return ACCESS_TIERS.get(tier, ACCESS_TIERS["free"]).get(feature)
 # --- END OF FILE config.py ---
