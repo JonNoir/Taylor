@@ -12,8 +12,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Optional
 from fastapi import UploadFile, File
-import pdfplumber
-
+import shutil
+from ingestion_engine import process_uploaded_cv
 
 # --- FIX: Import generate_stable_id instead of migrate_and_ensure_ids ---
 from enrichment_engine import run_recon_engine, generate_stable_id 
@@ -71,15 +71,24 @@ async def analyze_jd(request: AnalyzeRequest):
 
 @app.get("/api/templates")
 async def get_templates():
-    typ_files = sorted(glob.glob("template*.typ"))
+    # 1. Search using the absolute BACKEND_DIR so it never gets lost
+    # 2. Look for ANY .typ file, not just ones starting with "template"
+    search_pattern = os.path.join(BACKEND_DIR, "*.typ")
+    typ_files = sorted(glob.glob(search_pattern))
+    
     templates =[]
-    for i, f in enumerate(typ_files):
+    for i, filepath in enumerate(typ_files):
+        # Extract just the filename (e.g., "template_executive.typ")
+        basename = os.path.basename(filepath)
+        template_id = basename.replace(".typ", "")
+        
         templates.append({
-            "id": f.replace(".typ", ""),
-            "filename": f,
-            "display_name": f.replace(".typ", "").replace("_", " ").title(),
+            "id": template_id,
+            "filename": basename,
+            "display_name": template_id.replace("_", " ").title(),
             "locked": i >= 3
         })
+        
     return templates
 
 @app.post("/api/compile")
@@ -87,10 +96,12 @@ async def compile_pdf(request: CompileRequest):
     # Ensure we are operating strictly inside the backend directory
     backend_dir = os.path.dirname(os.path.abspath(__file__))
     
-    # 1. Write the live Zustand draft to tailored_cv.json
+    cv_data = request.draft
+    # Typst looks at tailored_cv.json -> profile -> picture
+    
     cv_path = os.path.join(backend_dir, "tailored_cv.json")
     with open(cv_path, "w", encoding="utf-8") as f:
-        json.dump(request.draft, f, indent=2, ensure_ascii=False)
+        json.dump(cv_data, f, indent=2, ensure_ascii=False)
     
     # 2. Resolve Template
     template_file = f"{request.template_id}.typ"
@@ -168,40 +179,13 @@ async def get_profile():
 
 @app.post("/api/profile/ingest")
 async def ingest_pdf(file: UploadFile = File(...)):
-    text = ""
-    with pdfplumber.open(file.file) as pdf:
-        for page in pdf.pages:
-            text += page.extract_text() + "\n"
-            
-    prompt = f"""
-    Extract this resume into a strict JSON object.
-    SCHEMA:
-    {{
-      "personal_info": {{ "name": "", "contact": {{ "email": "", "phone": "" }}, "languages":[], "summary": "" }},
-      "master_skills":[ {{ "category": "Core", "skills": ["Skill 1"] }} ],
-      "master_experience":[ {{ "company": "", "role": "", "dates": "", "tags": [], "bullet_points_raw":[] }} ]
-    }}
-    RESUME TEXT:
-    {text}
-    """
-    
-    response = client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
-        messages=[{"role": "user", "content": prompt}],
-        response_format={"type": "json_object"}
-    )
-    extracted_data = json.loads(response.choices[0].message.content)
-    
-    # --- FIX: Apply stable IDs inline ---
-    experiences = extracted_data.get('master_experience',[])
-    for job in experiences:
-        if 'id' not in job:
-            job['id'] = generate_stable_id(job.get('company', ''), job.get('role', ''), job.get('dates', ''))
+    file_bytes = await file.read()
+    profile = process_uploaded_cv(file_bytes, client)
     
     with open(os.path.join(BACKEND_DIR, "Master_Profile.json"), "w", encoding="utf-8") as f:
-        json.dump(extracted_data, f, indent=2, ensure_ascii=False)
-        
-    return {"status": "success", "message": "Profile Extracted"}
+        json.dump(profile, f, indent=2, ensure_ascii=False)
+    
+    return {"status": "success", "name": profile.get("personal_info", {}).get("name", "Unknown")}
 
 @app.post("/api/profile/enrich")
 async def enrich_profile():
@@ -211,6 +195,23 @@ async def enrich_profile():
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
     
+@app.post("/api/upload/picture")
+async def upload_picture(file: UploadFile = File(...)):
+    try:
+        # Save the uploaded file directly to the backend directory
+        file_location = os.path.join(BACKEND_DIR, file.filename)
+        with open(file_location, "wb+") as file_object:
+            shutil.copyfileobj(file.file, file_object)
+            
+        return {"status": "success", "filename": file.filename}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+# ==========================================
+# SURGICAL REGEN ENDPOINTS (LLaMA 3.1 8B)
+# ==========================================
+
+
 @app.post("/api/regen/bullet")
 async def regen_bullet(request: RegenRequest):
     """Surgical Regen: Fast 8B call to tweak a single bullet point."""
@@ -232,6 +233,32 @@ async def regen_bullet(request: RegenRequest):
             messages=[{"role": "user", "content": prompt}],
             response_format={"type": "json_object"},
             temperature=0.3
+        )
+        return json.loads(response.choices[0].message.content)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/api/regen/about")
+async def regen_about(request: RegenRequest):
+    """Surgical Regen: Fast 8B call to tweak the executive summary/about section."""
+    prompt = f"""
+    [INST] Rewrite this professional executive summary based on the user's instruction.
+    CURRENT SUMMARY: {request.current_text}
+    USER INSTRUCTION: {request.instruction}
+    CONTEXT ASPIRATIONAL TITLE: {request.context}
+    
+    RULES:
+    1. Keep it highly professional, impactful, and tailored to the aspirational title.
+    2. Do not use Markdown formatting (no asterisks, no bolding).
+    3. Return ONLY a JSON object: {{"text": "new summary text"}}
+    [/INST]
+    """
+    try:
+        response = client.chat.completions.create(
+            model="llama-3.1-8b-instant", 
+            messages=[{"role": "user", "content": prompt}],
+            response_format={"type": "json_object"},
+            temperature=0.4
         )
         return json.loads(response.choices[0].message.content)
     except Exception as e:

@@ -1,223 +1,326 @@
 "use client";
 
 import ReviewEditor from '@/components/ReviewEditor';
+import GenerationProgress from '@/components/GenerationProgress';
 import { useState, useEffect, useCallback } from 'react';
 import { useCVStore } from '@/store/useCVStore';
 import { taylorApi } from '@/lib/api';
-import GenerationProgress from '@/components/GenerationProgress';
 import { useRouter } from 'next/navigation';
-// Added Loader icon for the compiling state
-import { Loader2 } from 'lucide-react';
+import { 
+  Loader2, Download, User, Briefcase, GraduationCap, Code, Heart, 
+  LayoutTemplate, Target, Zap, FileText, CalendarClock, CircleCheck,
+  RefreshCw, Trash2, History, BookmarkPlus, X, ChevronDown, ChevronUp
+} from 'lucide-react';
 
 export default function Home() {
   const router = useRouter();
-  const [jdText, setJdText] = useState('');
+  const[isMounted, setIsMounted] = useState(false); 
   const [error, setError] = useState<string | null>(null);
   
-  // PDF Viewer State
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
-  const [isCompiling, setIsCompiling] = useState(false);
-  
-  // Pulled 'draft' and 'selectedTemplate' from the store
-  const { phase, setPhase, setJDAnalysis, setGenerationProgress, setDraft, draft, selectedTemplate } = useCVStore();
+  const[isCompiling, setIsCompiling] = useState(false);
+  const[templates, setTemplates] = useState<any[]>([]);
+  const [leftWidth, setLeftWidth] = useState(50); 
+  const[isDragging, setIsDragging] = useState(false);
 
-  // The Bouncer: Redirect to onboarding if no profile exists
+  const { 
+    phase, setPhase, setJDAnalysis, jdAnalysis, setGenerationProgress, setDraft, draft, 
+    selectedTemplate, setTemplate,
+    cvMode, setCVMode, isJDSidebarOpen, toggleJDSidebar,
+    isTemplateBandOpen, toggleTemplateBand,
+    activeSection, setActiveSection, rawJdText, setRawJdText, masterProfile, setMasterProfile,
+    savedApplications, saveApplication, loadApplication, deleteApplication
+  } = useCVStore();
+
+  useEffect(() => setIsMounted(true),[]);
+
   useEffect(() => {
     taylorApi.getProfile()
-      .then(profile => {
-        if (!profile || !profile.master_experience || profile.master_experience.length === 0) {
-          router.push('/onboarding');
-        }
-      })
+      .then(p => p?.master_experience?.length ? setMasterProfile(p) : router.push('/onboarding'))
       .catch(() => router.push('/onboarding'));
-  }, [router]);
+    taylorApi.getTemplates().then(setTemplates).catch(console.error);
+  }, [router, setMasterProfile]);
 
-  const handleGenerate = async () => {
-    if (!jdText.trim()) return;
-    setError(null);
-
-    try {
-      setPhase('generating');
-      setGenerationProgress('Analyzing role requirements...', 5);
-      
-      const analysisData = await taylorApi.analyzeJD(jdText);
-      setJDAnalysis(analysisData);
-
-      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
-      const response = await fetch(`${API_URL}/api/generate/stream`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ jd_analysis: analysisData })
-      });
-
-      if (!response.body) throw new Error("No readable stream available.");
-
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = '';
-
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n\n');
-        buffer = lines.pop() || '';
-
-        for (const line of lines) {
-          if (line.startsWith('data: ')) {
-            const dataStr = line.slice(6);
-            try {
-              const parsed = JSON.parse(dataStr);
-              if (parsed.stage === 'complete') {
-                setDraft(parsed.data);
-                setPhase('review');
-              } else if (parsed.stage === 'error') {
-                throw new Error(parsed.message);
-              } else {
-                setGenerationProgress(parsed.message, parsed.progress);
-              }
-            } catch (e) { console.error("Error parsing SSE chunk:", e); }
-          }
-        }
-      }
-    } catch (err: any) {
-      setError(err.message || "Failed to generate CV. Ensure FastAPI is running.");
-      setPhase('input');
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!isDragging) return;
+      const newWidth = ((e.clientX - 64) / (window.innerWidth - 64)) * 100;
+      // Clamp bounds to a 60/40 maximum ratio
+      if (newWidth >= 40 && newWidth <= 60) setLeftWidth(newWidth);
+    };
+    const handleMouseUp = () => setIsDragging(false);
+    
+    if (isDragging) {
+      window.addEventListener('mousemove', handleMouseMove);
+      window.addEventListener('mouseup', handleMouseUp);
+      document.body.style.cursor = 'col-resize';
+      document.body.style.userSelect = 'none';
+    } else {
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
     }
-  };
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseup', handleMouseUp);
+    };
+  }, [isDragging]);
 
-  // ==========================================
-  // 🖨️ PDF COMPILATION LOGIC
-  // ==========================================
-  
   const handleCompile = useCallback(async () => {
     if (!draft) return;
     setIsCompiling(true);
-
     try {
-      // Strip the .typ extension if it exists so the backend handles it cleanly
       const templateId = selectedTemplate.replace('.typ', '');
-      
-      // Call the API service you created
       const blob = await taylorApi.compilePDF(templateId, draft);
-
-      // Clean up the old URL to prevent memory leaks in the browser
       if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+      setPdfUrl(URL.createObjectURL(blob));
+    } catch (err) { console.error(err); } 
+    finally { setIsCompiling(false); }
+  }, [draft, selectedTemplate]); 
 
-      // Create a fresh URL for the iframe
-      const newUrl = URL.createObjectURL(blob);
-      setPdfUrl(newUrl);
-    } catch (err) {
-      console.error("Compilation failed:", err);
-    } finally {
-      setIsCompiling(false);
-    }
-  },[draft, selectedTemplate]); // dependencies
-
-  // THE DEBOUNCE LOOP
-  // This watches the 'draft' object. Every time you type a letter, this triggers.
-  // It waits 1.5s before compiling. If you type again before 1.5s, it resets the timer.
   useEffect(() => {
     if (phase === 'review' && draft) {
-      const timer = setTimeout(() => {
-        handleCompile();
-      }, 1500);
-      
-      // Cleanup function to clear the timer if draft changes again quickly
+      const timer = setTimeout(() => handleCompile(), 1500);
       return () => clearTimeout(timer);
     }
   },[draft, selectedTemplate, phase, handleCompile]);
 
+  const handleGenerate = async () => {
+    if (!rawJdText.trim()) return;
+    setError(null);
+    try {
+      setPhase('generating'); setCVMode('tailored'); setGenerationProgress('Analyzing...', 5);
+      const analysisData = await taylorApi.analyzeJD(rawJdText);
+      setJDAnalysis(analysisData);
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
+      const response = await fetch(`${API_URL}/api/generate/stream`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jd_analysis: analysisData })
+      });
+      if (!response.body) throw new Error("No stream");
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n\n'); buffer = lines.pop() || '';
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            const parsed = JSON.parse(line.slice(6));
+            if (parsed.stage === 'complete') { setDraft(parsed.data); setActiveSection('about'); setPhase('review'); }
+            else if (parsed.stage === 'error') throw new Error(parsed.message);
+            else setGenerationProgress(parsed.message, parsed.progress);
+          }
+        }
+      }
+    } catch (err: any) { setError(err.message); setPhase('review'); }
+  };
 
-  // --- VIEW: PHASE 'input' ---
-  if (phase === 'input') {
-    return (
-      <main className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-        <div className="max-w-2xl w-full bg-white rounded-2xl shadow-sm p-8 border border-slate-200">
-          <h1 className="text-3xl font-bold text-slate-900 mb-2">Taylor.</h1>
-          <p className="text-slate-500 mb-6">Paste the Job Description to initialize functional translation.</p>
-          <textarea
-            className="w-full h-64 p-4 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all resize-none text-slate-700 bg-slate-50"
-            placeholder="e.g. We are looking for a Senior Product Designer..."
-            value={jdText}
-            onChange={(e) => setJdText(e.target.value)}
-          />
-          {error && <div className="mt-4 text-red-500 text-sm font-medium">{error}</div>}
-          <button
-            onClick={handleGenerate}
-            disabled={!jdText.trim()}
-            className="mt-6 w-full py-4 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            Translate Profile
+  const handleDownload = () => {
+    if (!pdfUrl) return;
+    const a = document.createElement('a'); a.href = pdfUrl;
+    a.download = `Taylor_CV_${new Date().getFullYear()}.pdf`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  };
+
+  const handleSaveToHistory = () => {
+    const company = window.prompt("What company is this application for?", "e.g., Google");
+    if (company) saveApplication(company);
+  };
+
+  if (!isMounted) return null;
+
+  return (
+    <main className="h-screen w-screen bg-white flex overflow-hidden text-black font-sans selection:bg-orange-500 selection:text-white">
+      
+      {/* 1. THE FLUSH BLACK TASKBAR */}
+      <nav className="w-16 bg-black flex flex-col items-center pt-4 pb-0 shrink-0 z-30">
+        <div className="text-white font-black text-xl tracking-tighter mt-2" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>TAYLOR.</div>
+        {/* Icons centered perfectly in the remaining space */}
+        <div className="flex-1 flex flex-col items-center justify-center gap-8 w-full">
+          {[
+            { id: 'about', icon: User },
+            { id: 'exp', icon: Briefcase },
+            { id: 'edu', icon: GraduationCap },
+            { id: 'skills', icon: Code },
+            { id: 'hobbies', icon: Heart },
+          ].map(item => (
+            <button 
+              key={item.id} 
+              onClick={() => setActiveSection(item.id)}
+              className={`relative flex items-center justify-center w-full py-4 transition-colors ${activeSection === item.id ? 'text-orange-500' : 'text-zinc-600 hover:text-white'}`}
+            >
+              {activeSection === item.id && <div className="absolute left-0 top-0 bottom-0 w-1 bg-orange-500" />}
+              <item.icon size={22} strokeWidth={activeSection === item.id ? 2.5 : 1.5} />
+            </button>
+          ))}
+        </div>
+      </nav>
+
+      {/* 2. THE EDITOR PANEL */}
+      <div style={{ width: `calc(${leftWidth}% - 64px)` }} className="h-full flex flex-col relative shrink-0 border-r-2 border-gray-100">
+        
+        {/* EDITORIAL TOP NAV */}
+        <header className="h-20 flex items-end justify-between px-12 border-b-2 border-gray-100 shrink-0 bg-white z-10 relative">
+          <div className="flex gap-10 h-full items-end">
+            {[
+              { id: 'original', label: 'Source Profile' },
+              { id: 'tailored', label: 'Tailored Draft' },
+              { id: 'history', label: 'History' }
+            ].map(tab => (
+              <button 
+                key={tab.id}
+                onClick={() => setCVMode(tab.id as any)} 
+                className={`relative pb-6 text-[11px] font-black uppercase tracking-[0.15em] transition-colors ${cvMode === tab.id ? 'text-black' : 'text-gray-400 hover:text-black'}`}
+              >
+                {tab.label}
+                {cvMode === tab.id && (
+                  <span className="absolute -bottom-[2px] left-0 w-full h-[5px] bg-black z-20" />
+                )}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-6 pb-6">
+            {draft && (
+              <button onClick={handleSaveToHistory} className="text-[11px] font-black uppercase tracking-widest text-black hover:text-orange-500 transition-colors">
+                Save
+              </button>
+            )}
+            <button onClick={() => { if (pdfUrl) URL.revokeObjectURL(pdfUrl); setDraft(null); setJDAnalysis(null); setRawJdText(''); setCVMode('original'); }} disabled={phase === 'generating'} className="text-[11px] font-black uppercase tracking-widest text-gray-400 hover:text-red-600 transition-colors disabled:opacity-50">
+              Clear
+            </button>
+          </div>
+        </header>
+
+        {/* EDITOR SCROLL AREA with Brutalist Scrollbar */}
+        <div className="flex-1 overflow-y-auto bg-white scroll-smooth relative [&::-webkit-scrollbar]:w-2[&::-webkit-scrollbar-track]:bg-gray-100 [&::-webkit-scrollbar-thumb]:bg-black [&::-webkit-scrollbar-thumb]:rounded-none">
+          {phase === 'generating' ? (
+             <div className="flex h-full items-center justify-center"><GenerationProgress /></div>
+          ) : cvMode === 'tailored' ? (
+             draft ? <ReviewEditor /> : <div className="text-center py-32 font-black uppercase tracking-widest text-gray-300">No Draft Generated</div>
+          ) : (
+             <div className="text-center py-32 font-black uppercase tracking-widest text-gray-300">Mode active</div>
+          )}
+        </div>
+
+        {/* FLOATING ASYMMETRICAL JD CONTEXT */}
+        <div className="absolute bottom-6 right-6 z-40 flex flex-col items-end">
+          {isJDSidebarOpen && (
+            <div className="bg-white border-4 border-black w-[400px] flex flex-col max-h-[calc(100vh-12rem)] shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-none animate-in fade-in slide-in-from-bottom-2 mb-3">
+              <div className="h-12 border-b-4 border-black flex items-center justify-between px-6 shrink-0 bg-black text-white">
+                <span className="text-[11px] font-black uppercase tracking-[0.15em]">Target Context</span>
+                <button onClick={toggleJDSidebar} className="hover:text-orange-500 transition-colors"><X size={16}/></button>
+              </div>
+              <div className="flex-1 overflow-y-auto p-6 space-y-6 [&::-webkit-scrollbar]:w-2[&::-webkit-scrollbar-track]:bg-gray-100 [&::-webkit-scrollbar-thumb]:bg-black [&::-webkit-scrollbar-thumb]:rounded-none">
+                <textarea
+                  className="w-full h-40 p-4 text-xs bg-gray-50 border-2 border-gray-200 focus:border-black outline-none resize-none text-black font-mono transition-colors rounded-none placeholder:text-gray-300"
+                  placeholder="PASTE TARGET JOB DESCRIPTION..."
+                  value={rawJdText} onChange={(e) => setRawJdText(e.target.value)} disabled={phase === 'generating'}
+                />
+                <button onClick={handleGenerate} disabled={!rawJdText.trim() || phase === 'generating'} className="w-full py-4 bg-black hover:bg-orange-500 text-white text-[11px] font-black uppercase tracking-[0.15em] transition-colors rounded-none disabled:opacity-50 flex items-center justify-center gap-2">
+                  {phase === 'generating' ? <Loader2 size={14} className="animate-spin" /> : <Zap size={14} />}
+                  {draft ? 'Update & Regenerate' : 'Generate Draft'}
+                </button>
+
+                {jdAnalysis && (
+                  <div className="pt-6 border-t-2 border-gray-100 space-y-6">
+                    <div>
+                      <h3 className="text-[10px] font-black text-gray-400 uppercase tracking-[0.15em] mb-2">Role Target</h3>
+                      <div className="text-lg font-black text-black">{jdAnalysis.aspirational_title}</div>
+                      <div className="text-xs font-bold text-gray-500 mt-1 uppercase tracking-widest">{jdAnalysis.domain}</div>
+                    </div>
+                    <div>
+                      <h3 className="text-[10px] font-black text-gray-400 uppercase tracking-[0.15em] mb-3">Intent Stack</h3>
+                      <div className="flex flex-wrap gap-2">
+                        {jdAnalysis.intent_stack?.map((intent: string) => (
+                          <span key={intent} className="px-3 py-1.5 border-2 border-black text-black text-[10px] font-black uppercase tracking-widest rounded-none">{intent}</span>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <h3 className="text-[10px] font-black text-gray-400 uppercase tracking-[0.15em] mb-3">Keywords</h3>
+                      <div className="flex flex-wrap gap-2">
+                        {jdAnalysis.keywords?.slice(0, 10).map((kw: string) => (
+                          <span key={kw} className="px-3 py-1.5 bg-gray-100 text-gray-600 text-[10px] uppercase font-bold tracking-widest rounded-none">{kw}</span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+          <button onClick={toggleJDSidebar} className={`border-2 border-black px-6 py-3.5 text-[11px] font-black uppercase tracking-[0.15em] transition-colors rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] ${isJDSidebarOpen ? 'bg-black text-white' : 'bg-white text-black hover:bg-orange-500 hover:text-white hover:border-orange-500'}`}>
+            <Target size={14} className="inline mr-2 -mt-0.5"/>
+            JD Context {isJDSidebarOpen ? <ChevronDown size={14} className="inline ml-1 -mt-0.5"/> : <ChevronUp size={14} className="inline ml-1 -mt-0.5"/>}
           </button>
         </div>
-      </main>
-    );
-  }
+      </div>
 
-  // --- VIEW: PHASE 'generating' ---
-  if (phase === 'generating') {
-    return (
-      <main className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-6">
-        <GenerationProgress />
-      </main>
-    );
-  }
+      {/* 3. FLUSH SPLITTER */}
+      <div 
+        className="w-[2px] bg-transparent z-40 cursor-col-resize relative flex justify-center group" 
+        onMouseDown={() => setIsDragging(true)}
+      >
+        <div className="absolute inset-y-0 -left-2 w-5 bg-transparent" />
+        <div className="w-[2px] h-full bg-gray-200 group-hover:bg-orange-500 transition-colors" />
+      </div>
 
- // --- VIEW: PHASE 'review' ---
-  return (
-    <main className="h-screen w-screen bg-slate-100 flex flex-col overflow-hidden">
-      {/* Navigation Bar */}
-      <nav className="h-16 border-b border-slate-200 bg-white flex items-center justify-between px-8 shrink-0">
-        <div className="flex items-center space-x-4">
-          <h1 className="text-xl font-bold tracking-tighter">Taylor.</h1>
-          <span className="text-xs bg-blue-100 text-blue-600 px-2 py-0.5 rounded-full font-bold uppercase">Drafting</span>
+      {/* 4. EDGE-TO-EDGE PDF VIEWER */}
+      <div style={{ width: `${100 - leftWidth}%` }} className="h-full flex flex-col bg-gray-100 relative shrink-0">
+        
+        {isDragging && <div className="absolute inset-0 z-50 bg-transparent" />}
+
+        <div className="absolute top-4 right-4 z-40">
+          <button onClick={handleDownload} disabled={!pdfUrl || isCompiling || phase === 'generating'} className="bg-black hover:bg-orange-500 text-white text-[10px] font-black uppercase tracking-[0.15em] px-4 py-2.5 transition-colors disabled:opacity-50 rounded-none flex items-center gap-2 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.15)]">
+            <Download size={12} strokeWidth={3} /> Export PDF
+          </button>
         </div>
-        <button 
-          onClick={() => {
-            if (pdfUrl) URL.revokeObjectURL(pdfUrl); // Cleanup
-            setPhase('input');
-          }}
-          className="text-sm text-slate-400 hover:text-slate-600 transition-colors"
-        >
-          Discard & Restart
-        </button>
-      </nav>
-      
-      <div className="flex-1 flex overflow-hidden">
-        {/* Left Pane: The Editor */}
-        <div className="w-1/2 h-full overflow-y-auto border-r border-slate-200 bg-slate-50/50 relative">
-          <div className="max-w-2xl mx-auto py-12 px-8">
-            <ReviewEditor />
-          </div>
+
+        <div className="flex-1 w-full h-full">
+          {!draft ? (
+            <div className="flex flex-col items-center justify-center h-full text-gray-300">
+              <FileText size={48} className="mb-4" strokeWidth={1} />
+              <p className="font-black text-xs uppercase tracking-[0.15em]">Awaiting Generation</p>
+            </div>
+          ) : pdfUrl ? (
+            <iframe src={`${pdfUrl}#toolbar=0&navpanes=0&view=FitH`} className="w-full h-full border-none" /> 
+          ) : (
+            <div className="flex flex-col items-center justify-center h-full text-gray-400">
+              <Loader2 className="animate-spin mb-4" size={32} />
+              <p className="font-black text-[11px] uppercase tracking-[0.15em]">Compiling</p>
+            </div>
+          )}
+          
+          {isCompiling && pdfUrl && (
+            <div className="absolute bottom-4 right-4 bg-orange-500 text-white px-6 py-3 rounded-none flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.15em] animate-pulse z-10">
+              <Loader2 className="animate-spin" size={14} /> Rendering
+            </div>
+          )}
         </div>
         
-        {/* Right Pane: The Visual Preview */}
-        <div className="w-1/2 h-full bg-slate-200 flex flex-col items-center justify-center relative p-8">
-          
-          {pdfUrl ? (
-            <iframe 
-              src={`${pdfUrl}#toolbar=0&navpanes=0`} 
-              className="w-full h-full bg-white shadow-2xl rounded-sm border border-slate-200"
-            />
-          ) : (
-            <div className="w-full h-full max-w-2xl bg-white shadow-2xl rounded-sm flex items-center justify-center border border-slate-200">
-               <div className="flex flex-col items-center gap-4">
-                 <Loader2 className="animate-spin text-slate-300" size={32} />
-                 <p className="text-slate-400 font-medium">Initializing Typst Compiler...</p>
-               </div>
+        {/* FLOATING TEMPLATE PICKER */}
+        <div className="absolute bottom-6 left-6 z-40 flex flex-col items-start">
+          {isTemplateBandOpen && (
+            <div className="bg-white border-4 border-black p-4 mb-3 flex gap-3 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-none animate-in fade-in slide-in-from-bottom-2">
+              {templates.map(tmpl => (
+                <button 
+                  key={tmpl.id} onClick={() => setTemplate(tmpl.id)} 
+                  className={`w-28 h-28 border-2 flex flex-col items-center justify-center transition-all rounded-none ${selectedTemplate === tmpl.id ? 'border-black bg-black text-white' : 'border-gray-200 bg-white hover:border-black text-gray-600'}`}
+                >
+                  <LayoutTemplate size={24} className="mb-3 opacity-80" strokeWidth={1.5} />
+                  <span className="text-[10px] font-black text-center leading-tight uppercase tracking-widest px-2">{tmpl.display_name}</span>
+                </button>
+              ))}
             </div>
           )}
-
-          {/* Floating 'Compiling' Indicator */}
-          {isCompiling && pdfUrl && (
-            <div className="absolute bottom-8 right-8 bg-slate-900 text-white px-4 py-2 rounded-full shadow-lg flex items-center gap-2 text-sm font-medium animate-pulse">
-              <Loader2 className="animate-spin" size={16} />
-              Rendering edits...
-            </div>
-          )}
-          
+          <button 
+            onClick={toggleTemplateBand} 
+            className="bg-white border-2 border-black text-black px-6 py-3.5 rounded-none flex items-center gap-3 hover:bg-orange-500 hover:text-white hover:border-orange-500 transition-colors text-[11px] font-black uppercase tracking-[0.15em] shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
+          >
+            <LayoutTemplate size={16}/> Templates {isTemplateBandOpen ? <ChevronDown size={16}/> : <ChevronUp size={16}/>}
+          </button>
         </div>
       </div>
     </main>

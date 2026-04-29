@@ -1,328 +1,185 @@
 import { create } from 'zustand';
-import { JDAnalysis, TailoredCV, Experience, Bullet } from '@/lib/types';
+import { immer } from 'zustand/middleware/immer';
+import { persist } from 'zustand/middleware';
+import { TailoredCV, JDAnalysis } from '@/lib/types';
 
-interface Skill {
-  label: string;
-  isEnabled: boolean;
-}
-
-interface SkillCategory {
-  category: string;
-  skills: Skill[];
+export interface SavedApplication {
+  id: string;
+  role: string;
+  company: string;
+  date: string;
+  draft: TailoredCV;
+  rawJdText: string;
+  jdAnalysis: JDAnalysis;
 }
 
 interface CVStore {
   jdAnalysis: JDAnalysis | null;
-  draft: any | null; 
+  draft: TailoredCV | null;
   selectedTemplate: string;
   phase: 'input' | 'generating' | 'review' | 'complete';
+  isDirty: boolean;
   generationStage: string;
   generationProgress: number;
-  isDirty: boolean;
-  regenCount: number;
+
+  cvMode: 'original' | 'tailored' | 'history'; // Added 'history' mode
+  isJDSidebarOpen: boolean;
+  isTemplateBandOpen: boolean;
+  leftNavExpanded: boolean;
+  activeSection: string;
+  rawJdText: string;
+  masterProfile: any | null;
   
-  setJDAnalysis: (analysis: JDAnalysis) => void;
+  savedApplications: SavedApplication[]; // NEW: History tracking
+
+  setJDAnalysis: (analysis: JDAnalysis | null) => void;
   setDraft: (cv: any) => void;
   setPhase: (phase: 'input' | 'generating' | 'review' | 'complete') => void;
   setGenerationProgress: (stage: string, progress: number) => void;
-  updateTitle: (title: string) => void;
-  updateSummary: (summary: string) => void;
-  updateBullet: (expId: string, bulletIndex: number, text: string) => void;
-  restoreBullet: (expId: string, bulletIndex: number) => void; 
   setTemplate: (templateId: string) => void;
-  incrementRegenCount: () => void;
-  discardDraft: () => void;
-  updateExperienceMeta: (expId: string, field: 'company' | 'role' | 'dates', value: string) => void;
-  addBullet: (expId: string) => void;
-  deleteBullet: (expId: string, bulletIndex: number) => void;
-  moveExperience: (expId: string, direction: 'up' | 'down') => void;
-  updateContact: (field: string, value: string) => void;
-  
-  // FIX: Education missing from interface
-  updateEducation: (index: number, field: string, value: string) => void;
-  addEducation: () => void;
-  deleteEducation: (index: number) => void;
-  
-  toggleSkill: (categoryIdx: number, skillIdx: number) => void;
-  
-  // NEW: Hobbies
-  addHobby: () => void;
-  updateHobby: (index: number, value: string) => void;
-  deleteHobby: (index: number) => void;
+
+  setCVMode: (mode: 'original' | 'tailored' | 'history') => void;
+  toggleJDSidebar: () => void;
+  toggleTemplateBand: () => void;
+  toggleLeftNav: () => void;
+  setActiveSection: (section: string) => void;
+  setRawJdText: (text: string) => void;
+  setMasterProfile: (profile: any) => void;
+
+  // NEW: History Actions
+  saveApplication: (companyName: string) => void;
+  loadApplication: (id: string) => void;
+  deleteApplication: (id: string) => void;
+
+  // CRUD & DND...
+  moveComponent: (id: string, direction: 'up' | 'down', parentId?: string) => void;
+  toggleVisibility: (id: string, parentId?: string) => void;
+  deleteComponent: (id: string, parentId?: string) => void;
+  updateField: (id: string, field: string, value: string, parentId?: string) => void;
   addExperience: () => void;
-  deleteExperience: (expId: string) => void;
+  addBullet: (expId: string) => void;
+  addEducation: () => void;
   addSkillCategory: () => void;
-  deleteSkillCategory: (catIdx: number) => void;
-  addSkill: (catIdx: number) => void;
-  deleteSkill: (catIdx: number, skillIdx: number) => void;
-  updateSkillLabel: (catIdx: number, skillIdx: number, label: string) => void;
-  updateCategoryName: (catIdx: number, name: string) => void;
+  addSkill: (catId: string) => void;
+  addHobby: () => void;
+  restoreBullet: (bulletId: string, expId: string) => void;
+  reorderExperiences: (oldIndex: number, newIndex: number) => void;
+  reorderBullets: (expId: string, oldIndex: number, newIndex: number) => void;
+  moveSkill: (activeId: string, sourceCatId: string, destCatId: string, newIndex: number) => void;
+  reorderSkills: (catId: string, oldIndex: number, newIndex: number) => void;
+  reorderSkillCategories: (oldIndex: number, newIndex: number) => void;
+  reorderEducation: (oldIndex: number, newIndex: number) => void;
+  reorderHobbies: (oldIndex: number, newIndex: number) => void;
 }
 
-export const useCVStore = create<CVStore>((set) => ({
-  jdAnalysis: null,
-  draft: null,
-  selectedTemplate: 'template.typ',
-  phase: 'input',
-  generationStage: '',
-  generationProgress: 0,
-  isDirty: false,
-  regenCount: 0,
+export const useCVStore = create<CVStore>()(
+  persist(
+    immer((set) => ({
+      jdAnalysis: null,
+      draft: null,
+      selectedTemplate: 'template',
+      phase: 'review', // Default to review to avoid flash of input screen
+      isDirty: false,
+      generationStage: '',
+      generationProgress: 0,
 
-  setJDAnalysis: (analysis) => set({ jdAnalysis: analysis }),
-  
-  setDraft: (cv) => {
-    const draftWithUIState = { 
-      ...cv,
-      skills: (cv.skills ||[]).map((cat: any) => ({
-        ...cat,
-        skills: cat.skills.map((s: string | any) => {
-          if (typeof s === 'string') return { label: s, isEnabled: true };
-          return s; 
-        })
-      })),
-      experiences: (cv.experiences ||[]).map((exp: Experience) => ({
-        ...exp,
-        tailored_bullets: (exp.tailored_bullets ||[]).map((b: Bullet) => ({ 
-          ...b, 
-          _original: b.text 
-        }))
-      }))
-    };
-    set({ draft: draftWithUIState, isDirty: false });
-  },
-  
-  setPhase: (phase) => set({ phase }),
-  setGenerationProgress: (stage, progress) => set({ generationStage: stage, generationProgress: progress }),
-  setTemplate: (templateId) => set({ selectedTemplate: templateId }),
+      cvMode: 'tailored',
+      isJDSidebarOpen: true,
+      isTemplateBandOpen: true,
+      leftNavExpanded: false,
+      activeSection: 'about',
+      rawJdText: '',
+      masterProfile: null,
+      savedApplications:[],
 
-  updateTitle: (title) => set((state) => {
-    if (!state.draft) return state;
-    return { 
-      draft: { ...state.draft, meta: { ...state.draft.meta, aspirational_title: title } },
-      isDirty: true 
-    };
-  }),
+      setCVMode: (m) => set((s) => { s.cvMode = m; }),
+      toggleJDSidebar: () => set((s) => { s.isJDSidebarOpen = !s.isJDSidebarOpen; }),
+      toggleTemplateBand: () => set((s) => { s.isTemplateBandOpen = !s.isTemplateBandOpen; }),
+      toggleLeftNav: () => set((s) => { s.leftNavExpanded = !s.leftNavExpanded; }),
+      setActiveSection: (sec) => set((s) => { s.activeSection = sec; }),
+      setRawJdText: (t) => set((s) => { s.rawJdText = t; }),
+      setMasterProfile: (p) => set((s) => { s.masterProfile = p; }),
 
-  updateSummary: (summary) => set((state) => {
-    if (!state.draft) return state;
-    return { 
-      draft: { ...state.draft, profile: { ...state.draft.profile, summary } },
-      isDirty: true 
-    };
-  }),
+      setJDAnalysis: (a) => set((s) => { s.jdAnalysis = a; }),
+      setPhase: (p) => set((s) => { s.phase = p; }),
+      setGenerationProgress: (st, pr) => set((s) => { s.generationStage = st; s.generationProgress = pr; }),
+      setTemplate: (t) => set((s) => { s.selectedTemplate = t; }),
 
-  updateBullet: (expId, bulletIndex, text) => set((state) => {
-    if (!state.draft) return state;
-    const newExperiences = [...state.draft.experiences];
-    const expIdx = newExperiences.findIndex(e => e.id === expId);
-    if (expIdx > -1) {
-      newExperiences[expIdx].tailored_bullets[bulletIndex].text = text;
+      // HISTORY ACTIONS
+      saveApplication: (companyName) => set((state) => {
+        if (!state.draft || !state.jdAnalysis) return;
+        const newApp: SavedApplication = {
+          id: `app_${Date.now()}`,
+          role: state.jdAnalysis.aspirational_title || 'Unknown Role',
+          company: companyName,
+          date: new Date().toISOString(),
+          draft: state.draft,
+          rawJdText: state.rawJdText,
+          jdAnalysis: state.jdAnalysis
+        };
+        state.savedApplications.unshift(newApp);
+      }),
+      loadApplication: (id) => set((state) => {
+        const app = state.savedApplications.find(a => a.id === id);
+        if (app) {
+          state.draft = app.draft;
+          state.jdAnalysis = app.jdAnalysis;
+          state.rawJdText = app.rawJdText;
+          state.cvMode = 'tailored';
+          state.phase = 'review';
+        }
+      }),
+      deleteApplication: (id) => set((state) => {
+        state.savedApplications = state.savedApplications.filter(a => a.id !== id);
+      }),
+
+      // ... KEEP REST OF YOUR ACTIONS EXACTLY AS THEY WERE ...
+      setDraft: (cv) => set((state) => {
+
+              if (!cv) {
+          state.draft = null;
+          state.isDirty = false;
+          return;
+        }
+        state.draft = {
+          header: { id: 'header', visible: true, aspirational_title: cv.meta?.aspirational_title || '', name: cv.profile?.name || '', picture: cv.profile?.picture || 'profile.jpg' },
+          about: { id: 'about', visible: true, canRegen: true as const, summary: cv.profile?.summary || '' },
+          contact: { id: 'contact', visible: true, email: cv.profile?.contact?.email || '', phone: cv.profile?.contact?.phone || '', linkedin: cv.profile?.contact?.linkedin || '', github: cv.profile?.contact?.github || '' },
+          experiences: (cv.experiences ||[]).map((exp: any, i: number) => ({ id: exp.id || `exp_${i}`, visible: true, company: exp.company || '', role: exp.role || '', dates: exp.dates || '', tailored_bullets: (exp.tailored_bullets ||[]).map((b: any, j: number) => ({ id: b.id || `b_${i}_${j}`, visible: true, text: b.text || '', intent: b.intent || 'general', _original: b.text || '', canRegen: true as const })) })),
+          skills: (cv.skills ||[]).filter((cat: any) => cat.category !== 'Hobby & Interests' && cat.category !== 'Hobbies').map((cat: any, i: number) => ({ id: `cat_${i}`, visible: true, category: cat.category, skills: (cat.skills ||[]).map((s: any, j: number) => ({ id: `skill_${i}_${j}`, visible: true, label: typeof s === 'string' ? s : s.label || '' })) })),
+          education: (cv.profile?.education ||[]).map((edu: any, i: number) => ({ id: `edu_${i}`, visible: true, school: edu.School || edu.school || '', major: edu.Major || edu.major || '', dates: edu.dates || '' })),
+          hobbies: { id: 'hobbies', visible: true, hobbies: (() => { const hc = (cv.skills ||[]).find((c: any) => c.category === 'Hobby & Interests' || c.category === 'Hobbies'); const raw = hc?.skills || cv.interests ||[]; return raw.map((h: any, i: number) => ({ id: `hobby_${i}`, visible: true, label: typeof h === 'string' ? h : h.label || '' })); })() },
+        };
+        state.isDirty = false;
+      }),
+      addExperience: () => set((state) => { state.draft?.experiences.unshift({ id: `exp_new_${Date.now()}`, visible: true, company: '', role: '', dates: '', tailored_bullets:[] }); state.isDirty = true; }),
+      addBullet: (expId) => set((state) => { const exp = state.draft?.experiences.find((e) => e.id === expId); if (exp) { exp.tailored_bullets.push({ id: `b_new_${Date.now()}`, visible: true, text: '', intent: 'manual', _original: '', canRegen: true as const }); state.isDirty = true; } }),
+      addEducation: () => set((state) => { state.draft?.education.push({ id: `edu_new_${Date.now()}`, visible: true, school: '', major: '', dates: '' }); state.isDirty = true; }),
+      addSkillCategory: () => set((state) => { state.draft?.skills.push({ id: `cat_new_${Date.now()}`, visible: true, category: 'New Category', skills:[] }); state.isDirty = true; }),
+      addSkill: (catId) => set((state) => { const cat = state.draft?.skills.find(c => c.id === catId); if (cat) { cat.skills.push({ id: `skill_new_${Date.now()}`, visible: true, label: 'New Skill' }); state.isDirty = true; } }),
+      addHobby: () => set((state) => { state.draft?.hobbies.hobbies.push({ id: `hobby_new_${Date.now()}`, visible: true, label: 'New Hobby' }); state.isDirty = true; }),
+      moveComponent: (id, direction, parentId) => set((state) => { if (!state.draft) return; let arr: any[] | undefined; if (parentId) { const exp = state.draft.experiences.find(e => e.id === parentId); if (exp && exp.tailored_bullets.some(b => b.id === id)) arr = exp.tailored_bullets; const cat = state.draft.skills.find(c => c.id === parentId); if (cat && cat.skills.some(s => s.id === id)) arr = cat.skills; if (state.draft.hobbies.id === parentId) arr = state.draft.hobbies.hobbies; } else { if (state.draft.experiences.some(e => e.id === id)) arr = state.draft.experiences; else if (state.draft.education.some(e => e.id === id)) arr = state.draft.education; else if (state.draft.skills.some(c => c.id === id)) arr = state.draft.skills; } if (!arr) return; const idx = arr.findIndex((item) => item.id === id); if (idx < 0) return; if (direction === 'up' && idx > 0) { [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]]; state.isDirty = true; } if (direction === 'down' && idx < arr.length - 1) { [arr[idx + 1], arr[idx]] =[arr[idx], arr[idx + 1]]; state.isDirty = true; } }),
+      toggleVisibility: (id, parentId) => set((state) => { if (!state.draft) return; if (parentId) { const exp = state.draft.experiences.find(e => e.id === parentId); if (exp) { const b = exp.tailored_bullets.find(b => b.id === id); if (b) { b.visible = !b.visible; state.isDirty = true; return; } } const cat = state.draft.skills.find(c => c.id === parentId); if (cat) { const s = cat.skills.find(s => s.id === id); if (s) { s.visible = !s.visible; state.isDirty = true; return; } } if (state.draft.hobbies.id === parentId) { const h = state.draft.hobbies.hobbies.find(h => h.id === id); if (h) { h.visible = !h.visible; state.isDirty = true; return; } } } else { const sections =[state.draft.header, state.draft.about, state.draft.contact, state.draft.hobbies, ...state.draft.experiences, ...state.draft.skills, ...state.draft.education]; const item = sections.find(s => s.id === id); if (item) { item.visible = !item.visible; state.isDirty = true; } } }),
+      deleteComponent: (id, parentId) => set((state) => { if (!state.draft) return; if (parentId) { const exp = state.draft.experiences.find(e => e.id === parentId); if (exp) { exp.tailored_bullets = exp.tailored_bullets.filter(b => b.id !== id); state.isDirty = true; return; } const cat = state.draft.skills.find(c => c.id === parentId); if (cat) { cat.skills = cat.skills.filter(s => s.id !== id); state.isDirty = true; return; } if (state.draft.hobbies.id === parentId) { state.draft.hobbies.hobbies = state.draft.hobbies.hobbies.filter(h => h.id !== id); state.isDirty = true; return; } } else { state.draft.experiences = state.draft.experiences.filter(e => e.id !== id); state.draft.education = state.draft.education.filter(e => e.id !== id); state.draft.skills = state.draft.skills.filter(c => c.id !== id); state.isDirty = true; } }),
+      updateField: (id, field, value, parentId) => set((state) => { if (!state.draft) return; if (id === 'header') { (state.draft.header as any)[field] = value; } else if (id === 'about') { (state.draft.about as any)[field] = value; } else if (id === 'contact') { (state.draft.contact as any)[field] = value; } else if (parentId) { const exp = state.draft.experiences.find(e => e.id === parentId); if (exp) { const b = exp.tailored_bullets.find(b => b.id === id); if (b) { (b as any)[field] = value; state.isDirty = true; return; } } const cat = state.draft.skills.find(c => c.id === parentId); if (cat) { const s = cat.skills.find(s => s.id === id); if (s) { (s as any)[field] = value; state.isDirty = true; return; } } if (state.draft.hobbies.id === parentId) { const h = state.draft.hobbies.hobbies.find(h => h.id === id); if (h) { (h as any)[field] = value; state.isDirty = true; return; } } } else { let item = state.draft.experiences.find(e => e.id === id) || state.draft.education.find(e => e.id === id) || state.draft.skills.find(c => c.id === id); if (item) { (item as any)[field] = value; state.isDirty = true; } } }),
+      reorderExperiences: (oldIndex, newIndex) => set((state) => { if (!state.draft) return; const [movedItem] = state.draft.experiences.splice(oldIndex, 1); state.draft.experiences.splice(newIndex, 0, movedItem); state.isDirty = true; }),
+      reorderBullets: (expId, oldIndex, newIndex) => set((state) => { const exp = state.draft?.experiences.find(e => e.id === expId); if (exp) { const[movedItem] = exp.tailored_bullets.splice(oldIndex, 1); exp.tailored_bullets.splice(newIndex, 0, movedItem); state.isDirty = true; } }),
+      reorderSkills: (catId, oldIndex, newIndex) => set((state) => { const cat = state.draft?.skills.find(c => c.id === catId); if (cat) { const [movedItem] = cat.skills.splice(oldIndex, 1); cat.skills.splice(newIndex, 0, movedItem); state.isDirty = true; } }),
+      reorderSkillCategories: (oldIndex, newIndex) => set((state) => { if (!state.draft) return; const[movedItem] = state.draft.skills.splice(oldIndex, 1); state.draft.skills.splice(newIndex, 0, movedItem); state.isDirty = true; }),
+      reorderEducation: (oldIndex, newIndex) => set((state) => { if (!state.draft) return; const[movedItem] = state.draft.education.splice(oldIndex, 1); state.draft.education.splice(newIndex, 0, movedItem); state.isDirty = true; }),
+      reorderHobbies: (oldIndex, newIndex) => set((state) => { if (!state.draft) return; const [movedItem] = state.draft.hobbies.hobbies.splice(oldIndex, 1); state.draft.hobbies.hobbies.splice(newIndex, 0, movedItem); state.isDirty = true; }),
+      moveSkill: (activeId, sourceCatId, destCatId, newIndex) => set((state) => { if (!state.draft) return; const sourceCat = state.draft.skills.find(c => c.id === sourceCatId); const destCat = state.draft.skills.find(c => c.id === destCatId); if (sourceCat && destCat) { const skillIndex = sourceCat.skills.findIndex(s => s.id === activeId); if (skillIndex === -1) return; const [movedSkill] = sourceCat.skills.splice(skillIndex, 1); destCat.skills.splice(newIndex, 0, movedSkill); state.isDirty = true; } }),
+      restoreBullet: (bulletId, expId) => set((state) => { const exp = state.draft?.experiences.find(e => e.id === expId); const bullet = exp?.tailored_bullets.find(b => b.id === bulletId); if (bullet && bullet._original) { bullet.text = bullet._original; state.isDirty = true; } }),
+    })),
+    {
+      name: 'taylor-cv-storage', 
+      // Only persist the necessary fields to localStorage, ignore ephemeral UI state like 'phase'
+      partialize: (state) => ({
+        draft: state.draft,
+        jdAnalysis: state.jdAnalysis,
+        rawJdText: state.rawJdText,
+        savedApplications: state.savedApplications
+      }),
     }
-    return { draft: { ...state.draft, experiences: newExperiences }, isDirty: true };
-  }),
-
-  restoreBullet: (expId, bulletIndex) => set((state) => {
-    if (!state.draft) return state;
-    const newExperiences = [...state.draft.experiences];
-    const expIdx = newExperiences.findIndex(e => e.id === expId);
-    if (expIdx > -1) {
-      const original = newExperiences[expIdx].tailored_bullets[bulletIndex]._original;
-      if (original) newExperiences[expIdx].tailored_bullets[bulletIndex].text = original;
-    }
-    return { draft: { ...state.draft, experiences: newExperiences } };
-  }),
-
-  updateExperienceMeta: (expId, field, value) => set((state) => {
-    if (!state.draft) return state;
-    const newExperiences = state.draft.experiences.map((exp: any) => {
-      if (exp.id !== expId) return exp;
-      return { ...exp, [field]: value };
-    });
-    return { draft: { ...state.draft, experiences: newExperiences }, isDirty: true };
-  }),
-
-  addBullet: (expId) => set((state) => {
-    if (!state.draft) return state;
-    const newExperiences = state.draft.experiences.map((exp: any) => {
-      if (exp.id !== expId) return exp;
-      const newBullets = [...(exp.tailored_bullets || [])];
-      newBullets.push({
-        id: `b_manual_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`,
-        text: "",
-        intent: "manual",
-        _original: "" 
-      });
-      return { ...exp, tailored_bullets: newBullets };
-    });
-    return { draft: { ...state.draft, experiences: newExperiences }, isDirty: true };
-  }),
-
-  deleteBullet: (expId, bulletIndex) => set((state) => {
-    if (!state.draft) return state;
-    const newExperiences = state.draft.experiences.map((exp: any) => {
-      if (exp.id !== expId) return exp;
-      const newBullets =[...exp.tailored_bullets];
-      newBullets.splice(bulletIndex, 1);
-      return { ...exp, tailored_bullets: newBullets };
-    });
-    return { draft: { ...state.draft, experiences: newExperiences }, isDirty: true };
-  }),
-
-  moveExperience: (expId, direction) => set((state) => {
-    if (!state.draft) return state;
-    const exps =[...state.draft.experiences];
-    const idx = exps.findIndex(e => e.id === expId);
-    if (idx < 0) return state;
-    if (direction === 'up' && idx > 0) {[exps[idx - 1], exps[idx]] = [exps[idx], exps[idx - 1]];} 
-    else if (direction === 'down' && idx < exps.length - 1) {[exps[idx + 1], exps[idx]] = [exps[idx], exps[idx + 1]];}
-    return { draft: { ...state.draft, experiences: exps }, isDirty: true };
-  }),
-
-  updateContact: (field, value) => set((state) => {
-    if (!state.draft) return state;
-    return {
-      draft: { ...state.draft, profile: { 
-        ...state.draft.profile, 
-        contact: { ...state.draft.profile.contact, [field]: value } 
-      }},
-      isDirty: true
-    };
-  }),
-
-  updateEducation: (index, field, value) => set((state) => {
-    if (!state.draft) return state;
-    const newEdu =[...state.draft.profile.education];
-    newEdu[index] = { ...newEdu[index], [field]: value };
-    return {
-      draft: { ...state.draft, profile: { ...state.draft.profile, education: newEdu } },
-      isDirty: true
-    };
-  }),
-
-  // FIX: Added missing Education implementations
-  addEducation: () => set((state) => {
-    if (!state.draft) return state;
-    const newEdu = [...(state.draft.profile?.education || [])];
-    newEdu.push({ School: '', Major: '', dates: '' });
-    return {
-      draft: { ...state.draft, profile: { ...state.draft.profile, education: newEdu } },
-      isDirty: true
-    };
-  }),
-
-  deleteEducation: (index) => set((state) => {
-    if (!state.draft) return state;
-    const newEdu = [...(state.draft.profile?.education || [])];
-    newEdu.splice(index, 1);
-    return {
-      draft: { ...state.draft, profile: { ...state.draft.profile, education: newEdu } },
-      isDirty: true
-    };
-  }),
-
-  toggleSkill: (catIdx, skillIdx) => set((state) => {
-    if (!state.draft) return state;
-    const newSkills = [...state.draft.skills];
-    const currentStatus = newSkills[catIdx].skills[skillIdx].isEnabled;
-    newSkills[catIdx].skills[skillIdx].isEnabled = !currentStatus;
-    return { draft: { ...state.draft, skills: newSkills }, isDirty: true };
-  }),
-
-  // NEW: Hobbies implementations
-  addHobby: () => set((state) => {
-    if (!state.draft) return state;
-    const newHobbies = [...(state.draft.profile?.hobbies || [])];
-    newHobbies.push('');
-    return {
-      draft: { ...state.draft, profile: { ...state.draft.profile, hobbies: newHobbies } },
-      isDirty: true
-    };
-  }),
-
-  updateHobby: (index, value) => set((state) => {
-    if (!state.draft) return state;
-    const newHobbies = [...(state.draft.profile?.hobbies || [])];
-    newHobbies[index] = value;
-    return {
-      draft: { ...state.draft, profile: { ...state.draft.profile, hobbies: newHobbies } },
-      isDirty: true
-    };
-  }),
-
-  deleteHobby: (index) => set((state) => {
-    if (!state.draft) return state;
-    const newHobbies = [...(state.draft.profile?.hobbies || [])];
-    newHobbies.splice(index, 1);
-    return {
-      draft: { ...state.draft, profile: { ...state.draft.profile, hobbies: newHobbies } },
-      isDirty: true
-    };
-  }),
-
-  addExperience: () => set((state) => {
-    if (!state.draft) return state;
-    const newExp = {
-      id: `exp_manual_${Date.now()}`,
-      role: "New Role",
-      company: "Company Name",
-      dates: "Jan 2024 - Present",
-      description: "",
-      tailored_bullets: [{ id: `b_init_${Date.now()}`, text: "Accomplishment...", intent: "manual", _original: "" }]
-    };
-    return { draft: { ...state.draft, experiences: [newExp, ...state.draft.experiences] }, isDirty: true };
-  }),
-
-  deleteExperience: (expId) => set((state) => {
-    if (!state.draft) return state;
-    return {
-      draft: { ...state.draft, experiences: state.draft.experiences.filter((e: any) => e.id !== expId) },
-      isDirty: true
-    };
-  }),
-
-  addSkillCategory: () => set((state) => {
-    if (!state.draft) return state;
-    const newSkills = [...(state.draft.skills || [])];
-    newSkills.push({ category: "New Category", skills: [{ label: "Skill", isEnabled: true }] });
-    return { draft: { ...state.draft, skills: newSkills }, isDirty: true };
-  }),
-
-  deleteSkillCategory: (catIdx) => set((state) => {
-    if (!state.draft) return state;
-    const newSkills = [...state.draft.skills];
-    newSkills.splice(catIdx, 1);
-    return { draft: { ...state.draft, skills: newSkills }, isDirty: true };
-  }),
-
-  addSkill: (catIdx) => set((state) => {
-    if (!state.draft) return state;
-    const newSkills = [...state.draft.skills];
-    newSkills[catIdx].skills.push({ label: "New Skill", isEnabled: true });
-    return { draft: { ...state.draft, skills: newSkills }, isDirty: true };
-  }),
-
-  deleteSkill: (catIdx, skillIdx) => set((state) => {
-    if (!state.draft) return state;
-    const newSkills = [...state.draft.skills];
-    newSkills[catIdx].skills.splice(skillIdx, 1);
-    return { draft: { ...state.draft, skills: newSkills }, isDirty: true };
-  }),
-
-  updateSkillLabel: (catIdx, skillIdx, label) => set((state) => {
-    if (!state.draft) return state;
-    const newSkills = [...state.draft.skills];
-    newSkills[catIdx].skills[skillIdx].label = label;
-    return { draft: { ...state.draft, skills: newSkills }, isDirty: true };
-  }),
-
-  updateCategoryName: (catIdx, name) => set((state) => {
-    if (!state.draft) return state;
-    const newSkills = [...state.draft.skills];
-    newSkills[catIdx].category = name;
-    return { draft: { ...state.draft, skills: newSkills }, isDirty: true };
-  }),
-
-  incrementRegenCount: () => set((state) => ({ regenCount: state.regenCount + 1 })),
-  discardDraft: () => set({ draft: null, jdAnalysis: null, phase: 'input', isDirty: false, generationProgress: 0 }),
-}));
+  )
+);

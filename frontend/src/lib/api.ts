@@ -1,4 +1,6 @@
 import axios from 'axios';
+import { prepareCompilePayload } from '@/lib/compileTransform';
+import { TailoredCV } from '@/lib/types';
 
 // Default to localhost:8000 where FastAPI runs
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
@@ -10,6 +12,8 @@ export const apiClient = axios.create({
   },
 });
 
+
+
 export const taylorApi = {
   // 1. Analyze JD (Fast REST call -> Llama 70B)
   analyzeJD: async (jdText: string) => {
@@ -17,19 +21,24 @@ export const taylorApi = {
     return response.data;
   },
 
-  // 2. Generate CV (REST Fallback - though we will use SSE EventSource in the UI for streaming)
+  // 2. Generate CV
   generateCV: async (jdAnalysis: any) => {
     const response = await apiClient.post('/api/generate', { jd_analysis: jdAnalysis });
     return response.data;
   },
 
-  // Inside taylorApi object:
+  // Fetch PDf Template  for band
+  getTemplates: async () => {
+    const response = await apiClient.get('/api/templates');
+    return response.data;
+  },
+
   getProfile: async () => {
     const response = await apiClient.get('/api/profile');
     return response.data;
   },
 
-  // Inside your taylorApi object, add:
+  // --- REGEN ENDPOINTS ---
   regenBullet: async (currentText: string, instruction: string, context: string) => {
     const response = await apiClient.post('/api/regen/bullet', {
       current_text: currentText,
@@ -38,32 +47,36 @@ export const taylorApi = {
     });
     return response.data;
   },
+
+  regenAbout: async (currentText: string, instruction: string, context: string) => {
+    const response = await apiClient.post('/api/regen/about', {
+      current_text: currentText,
+      instruction: instruction,
+      context: context
+    });
+    return response.data;
+  },
   
-  // 3. Compile PDF (FastAPI triggers Typst CLI)
-  compilePDF: async (templateId: string, cvData: any) => {
+  uploadPicture: async (file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await apiClient.post('/api/upload/picture', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    });
+    return response.data;
+  },
+  
+  // 3. Compile PDF
+  compilePDF: async (templateId: string, cvData: TailoredCV) => {
     
     // --- SANITIZE THE PAYLOAD FOR TYPST ---
-    // 1. Create a deep copy so we don't mutate the UI state
-    const cleanDraft = JSON.parse(JSON.stringify(cvData));
+    // We use the new hardened compileTransform bridge to strip ALL UI state
+    // (visible flags, stable IDs, etc.) before sending it to the backend.
+    const cleanDraft = prepareCompilePayload(cvData);
 
-    // 2. Clean Bullets (Remove UI backup strings)
-    cleanDraft.experiences.forEach((exp: any) => {
-      exp.tailored_bullets.forEach((b: any) => {
-        delete b._original;
-      });
-    });
-
-    // 3. Clean & Filter Skills (Remove disabled skills and flatten to strings)
-    if (cleanDraft.skills) {
-      cleanDraft.skills = cleanDraft.skills.map((cat: any) => ({
-        category: cat.category,
-        skills: cat.skills
-          .filter((s: any) => s.isEnabled !== false) // Drop unchecked skills
-          .map((s: any) => s.label || s)             // Convert back to pure strings
-      }));
-    }
-
-    // Send the clean payload to the backend
+    // Send the strictly formatted payload to the backend
     const response = await apiClient.post('/api/compile', { 
       template_id: templateId, 
       draft: cleanDraft 

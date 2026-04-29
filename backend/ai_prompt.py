@@ -405,7 +405,7 @@ def generate_professional_summary(jd_analysis: dict, graph_data: dict, master_pr
 # 🚀 ORCHESTRATOR
 # ==========================================
 
-from datetime import datetime # Make sure this is at the top of your file!
+from datetime import datetime
 
 def generate_tailored_cv(master_profile, jd_analysis):
     talent_signature = master_profile.get('talent_signature', {})
@@ -422,17 +422,25 @@ def generate_tailored_cv(master_profile, jd_analysis):
     # Strict Chronological Sort
     results.sort(key=lambda x: extract_year_priority(x.get('dates', '')), reverse=True)
 
-    # 🚨 CRITICAL FIX: Mapping the output to the new Next.js TypeScript Schema
+    # 🚨 FIX 1: Actually generate the Dynamic AI Summary!
+    dynamic_summary = generate_professional_summary(jd_analysis, talent_signature, master_profile)
+
     personal_info = master_profile.get('personal_info', {})
     
-    # Map master skills and default "selected" array to true
-    mapped_skills =[]
+    # 🚨 FIX 2: Properly split Skills and Hobbies/Interests
+    mapped_skills = []
+    interests =[]
+    
     for cat in master_profile.get('master_skills',[]):
-        mapped_skills.append({
-            "category": cat.get("category", ""),
-            "skills": cat.get("skills", []),
-            "selected": [True] * len(cat.get("skills",[]))
-        })
+        cat_name = cat.get("category", "")
+        # If the category is hobbies, route it to the interests array for the frontend
+        if cat_name.lower() in["hobbies", "hobby & interests", "interests"]:
+            interests.extend(cat.get("skills",[]))
+        else:
+            mapped_skills.append({
+                "category": cat_name,
+                "skills": cat.get("skills",[])
+            })
 
     return {
         "meta": {
@@ -442,12 +450,13 @@ def generate_tailored_cv(master_profile, jd_analysis):
         },
         "profile": {
             "name": personal_info.get('name', ''),
-            "summary": personal_info.get('summary', ''),
+            # Use AI summary if successful, otherwise fallback to Master Profile
+            "summary": dynamic_summary if dynamic_summary else personal_info.get('summary', ''),
             "contact": personal_info.get('contact', {}),
             "languages": personal_info.get('languages',[]),
             "education": personal_info.get('education',[])
         },
         "skills": mapped_skills,
-        "interests":[], 
+        "interests": interests, 
         "experiences": results
     }

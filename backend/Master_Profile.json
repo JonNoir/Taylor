@@ -3,103 +3,110 @@
     "name": "Jonathan Jussey",
     "contact": {
       "email": "jonathan.jussey@outlook.com",
-      "phone": "+33 7 80 72 37 64"
+      "phone": "+420 724 227 698",
+      "linkedin": "",
+      "github": ""
     },
     "languages": [
       "English (C2)",
       "French (Native)",
       "Spanish (A2 - Learning)"
     ],
-    "summary": "Seasoned strategist with expertise in conflict resolution and crisis management, excelling in crafting bespoke solutions that navigate complex organizational landscapes."
+    "summary": "Growth and Systems Architect specialized in mapping business mechanics to identify hidden friction and design high-leverage growth strategies.",
+    "education": [
+      {
+        "School": "ECV - Creative School - Bordeaux",
+        "Major": "Animation & interactive technologies",
+        "dates": "2011 - 2015"
+      },
+      {
+        "School": "2N - Prague",
+        "Major": "",
+        "dates": "March 2025- November 2025"
+      }
+    ]
   },
   "master_skills": [
     {
-      "category": "Core",
+      "category": "Technical",
       "skills": [
-        "Strategic B2B Sales & Negotiation",
-        "Stakeholder Relationship Management",
-        "Consultative Selling Methodology",
-        "Objection Handling & Value Reframing",
-        "Margin & Price Optimization",
-        "Growth Engineering & AI Leverage",
-        "AI-Driven Operational Leverage",
-        "Parallel Indicator Analysis",
-        "Human-in-the-Loop (HITL) Design",
-        "Predictive Lead Modeling",
-        "CRM Automation",
-        "Customer Success & Lifecycle Excellence",
-        "Customer Onboarding Systems",
-        "Conflict Resolution & Crisis Management",
-        "Expansion Revenue Modeling",
-        "Technical & Behavioral Design",
-        "Cognitive Bias Optimization (UX/UI)",
-        "Visual Persuasion Frameworks",
-        "Frictionless User Journey Mapping",
-        "Rapid Concept Prototyping (2D/3D)"
+        "Systemic Friction Diagnosis",
+        "Value Chain & Ecosystem Mapping",
+        "Technical Solution Sales & Negotiation (B2B/B2C)",
+        "Rapid Prototyping & CAD/3D",
+        "AI-Driven Operational Leverage"
+      ]
+    },
+    {
+      "category": "Soft Skills",
+      "skills": [
+        "Market-Matching Mechanics & Stakeholder Alignment",
+        "Creative Systems & Brand Identity"
       ]
     }
   ],
   "master_experience": [
     {
-      "company": "Freelancer",
-      "role": "Artist, Designer & Creative Lead - Prague",
-      "dates": "June 2018- Present",
+      "company": "Inside Sales",
+      "role": "Inside Sales representative",
+      "dates": "",
       "tags": [],
       "bullet_points_raw": [
-        "Engineered visual narratives that optimized brand storytelling, resulting in a 25% increase in customer engagement.",
-        "Designed scalable brand architecture frameworks, integrating AI-driven workflows to reduce creative overhead by 80%.",
-        "Developed immersive brand experiences leveraging Human-in-the-Loop (HITL) design, yielding a 30% boost in stakeholder satisfaction.",
-        "Crafted strategic visual persuasion frameworks that drove a 40% increase in sales conversions through targeted customer acquisition."
+        "Drove +$500k in global hardware sales in 9 months by leveraging existing pipelines and opening new international channels.",
+        "Optimized daily sales workflows within a +20-year legacy system by deploying custom automations for lead follow-ups.",
+        "Built tools, including centralizing manufacturer pricing and an automated data entry interface for complex, multi-regional tenders."
       ],
-      "id": "exp_freela_42d8bc"
-    },
-    {
-      "company": "2N | An Axis Communications / Canon Group Company",
-      "role": "Inside Sales representative - Prague",
-      "dates": "March 2025 - Oct 2025",
-      "tags": [],
-      "bullet_points_raw": [
-        "Integrated AI-powered tools into the workflow, streamlining macro analysis of customer interaction data and providing actionable insights to inform sales strategy.",
-        "Developed a scalable outbound pipeline, penetrating targeted new international markets and driving $500k in net global revenue through existing accounts.",
-        "Implemented a centralized pricing and automated data-entry tool, eliminating 7-8 hours of manual data entry per week and reducing quote turnaround time by 80%."
-      ],
-      "id": "exp_2nanax_aa1744"
+      "id": "exp_inside_10d6bc"
     },
     {
       "company": "Limpide.net",
       "role": "Energy Consultant - Prague",
-      "dates": "Feb 2024 - Marc 2025",
+      "dates": "Feb 2024 - Feb 2025",
       "tags": [],
       "bullet_points_raw": [
-        "Designed and implemented a data-driven approach to energy auditing, identifying opportunities for cost savings and efficiency gains.",
-        "Collaborated with cross-functional teams to design and implement energy-efficient solutions, reducing operational friction and enhancing stakeholder relationships.",
-        "Conducted a thorough analysis of client energy ecosystems, identifying areas for improvement and delivering targeted interventions to drive cost savings."
+        "Achieved significant energy cost reductions through strategic account management and client advisory.",
+        "Spearheaded energy contract negotiations and optimizations for B2B clients, driving impactful results in the French market.",
+        "Supported Startup growth through multidisciplinary contributions, including candidate screening, refining marketing materials, and enhancing internal workflows."
       ],
-      "id": "exp_limpid_5c9241"
+      "id": "exp_limpid_e7e0c9"
+    },
+    {
+      "company": "Freelance",
+      "role": "Designer & Creative Lead - Global",
+      "dates": "June 2018- Present",
+      "tags": [],
+      "bullet_points_raw": [
+        "Creative Frameworks: Development o(e.g., VCCP), aligning brand mechanics with core business objectives and stakeholder vision.",
+        "Growth Engineering: Designed customer acquisition and conversion strategies to transform creative assets into scalable revenue engines.",
+        "AI-Driven Leverage: Integrated AI workflows into the creative process to eliminate production friction, reducing costs and accelerating project delivery.",
+        "Project Architecture: Directed end-to-end project lifecycles, governing budgets and cross-functional teams to ensure high-fidelity, systemic results."
+      ],
+      "id": "exp_freela_cca177"
     },
     {
       "company": "Nonstop Consulting",
       "role": "Recruitment Consultant - Prague",
-      "dates": "May 2023 - June 2024",
+      "dates": "May 2022 - June 2023",
       "tags": [],
       "bullet_points_raw": [
-        "Developed and executed a tailored market mapping strategy to identify high-value talent clusters, leveraging predictive lead modeling to drive a 30% increase in lead-to-close ratios and generate 80k/year revenue.",
-        "Designed and implemented a systems-based capture funnel, integrating behavioral economics and game theory principles to optimize candidate motivations and client expectations, resulting in 80% long-term retention.",
-        "Conducted a thorough analysis of parallel indicators to derive actionable market insights, enabling proactive targeting of emerging business clusters and talent pools, and driving a significant increase in revenue."
+        "Market Mapping: Deconstructed the pharma regulatory landscape to align niche talent with complex organizational requirements.",
+        "Stakeholder Alignment: Engineered targeted outreach systems to identify and engage high-value market actors across multiple channels.",
+        "Friction Diagnosis: Analyzed 'want/don't want' friction points to synchronize candidate motivations with client expectations and ensure long-term fit.",
+        "AI Systems Optimization: Implemented AI-driven workflows to automate screening, reducing operational drag and recruitment time-cycles by 20%."
       ],
-      "id": "exp_nonsto_b408ff"
+      "id": "exp_nonsto_c509de"
     },
     {
-      "company": "EcoSavers",
-      "role": "Sales Representative - Melbourne",
-      "dates": "Oct 2018- March 2019",
+      "company": "Ecosavers",
+      "role": "Sales representative - Melbourne",
+      "dates": "October 2018 - March 2019",
       "tags": [],
       "bullet_points_raw": [
-        "Spearheaded targeted direct-sales campaigns leveraging geospatial intelligence, yielding a 150% performance uplift and securing $120K in new contracts.",
-        "Developed and executed digital transformation strategies for local market mapping, migrating legacy systems to digital tools, resulting in 5 hours/week/employee time savings across sales teams.",
-        "Utilized data-driven approaches to optimize territory coverage, pinpointing high-potential demographic zones and enhancing daily close rates through informed sales engagement."
+        "Conducted door-to-door sales, delivering persuasive presentations to close sales and consistently meet performance targets.",
+        "Utilized satellite data to identify high-potential neighborhoods, optimizing sales strategies and territory coverage.",
+        "Transitioned sales tracking from paper-based methods to digital solutions, enhancing accuracy and data management."
       ],
-      "id": "exp_ecosav_1c2b0e"
+      "id": "exp_ecosav_c00cca"
     }
   ]
 }
