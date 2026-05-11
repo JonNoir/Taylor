@@ -14,12 +14,12 @@ import {
 
 export default function Home() {
   const router = useRouter();
-  const[isMounted, setIsMounted] = useState(false); 
+  const [isMounted, setIsMounted] = useState(false); 
   const [error, setError] = useState<string | null>(null);
   
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const[isCompiling, setIsCompiling] = useState(false);
-  const[templates, setTemplates] = useState<any[]>([]);
+  const [templates, setTemplates] = useState<any[]>([]);
   const [leftWidth, setLeftWidth] = useState(50); 
   const[isDragging, setIsDragging] = useState(false);
 
@@ -45,8 +45,7 @@ export default function Home() {
     const handleMouseMove = (e: MouseEvent) => {
       if (!isDragging) return;
       const newWidth = ((e.clientX - 64) / (window.innerWidth - 64)) * 100;
-      // Clamp bounds to a 60/40 maximum ratio
-      if (newWidth >= 40 && newWidth <= 60) setLeftWidth(newWidth);
+      if (newWidth > 20 && newWidth < 80) setLeftWidth(newWidth);
     };
     const handleMouseUp = () => setIsDragging(false);
     
@@ -134,10 +133,9 @@ export default function Home() {
     <main className="h-screen w-screen bg-white flex overflow-hidden text-black font-sans selection:bg-orange-500 selection:text-white">
       
       {/* 1. THE FLUSH BLACK TASKBAR */}
-      <nav className="w-16 bg-black flex flex-col items-center pt-4 pb-0 shrink-0 z-30">
-        <div className="text-white font-black text-xl tracking-tighter mt-2" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>TAYLOR.</div>
-        {/* Icons centered perfectly in the remaining space */}
-        <div className="flex-1 flex flex-col items-center justify-center gap-8 w-full">
+      <nav className="w-16 bg-black flex flex-col items-center py-6 shrink-0 z-30 justify-between">
+        <div className="flex flex-col items-center gap-8 w-full">
+          <div className="text-white font-black text-xl tracking-tighter rotate-90 mb-6">TAYLOR.</div>
           {[
             { id: 'about', icon: User },
             { id: 'exp', icon: Briefcase },
@@ -158,11 +156,11 @@ export default function Home() {
       </nav>
 
       {/* 2. THE EDITOR PANEL */}
-      <div style={{ width: `calc(${leftWidth}% - 64px)` }} className="h-full flex flex-col relative shrink-0 border-r-2 border-gray-100">
+      <div style={{ width: `calc(${leftWidth}% - 64px)` }} className="h-full flex flex-col relative shrink-0 border-r border-gray-200">
         
         {/* EDITORIAL TOP NAV */}
-        <header className="h-20 flex items-end justify-between px-12 border-b-2 border-gray-100 shrink-0 bg-white z-10 relative">
-          <div className="flex gap-10 h-full items-end">
+        <header className="h-16 flex items-center justify-between px-8 border-b border-black shrink-0 bg-white z-10">
+          <div className="flex gap-8 h-full">
             {[
               { id: 'original', label: 'Source Profile' },
               { id: 'tailored', label: 'Tailored Draft' },
@@ -171,100 +169,94 @@ export default function Home() {
               <button 
                 key={tab.id}
                 onClick={() => setCVMode(tab.id as any)} 
-                className={`relative pb-6 text-[11px] font-black uppercase tracking-[0.15em] transition-colors ${cvMode === tab.id ? 'text-black' : 'text-gray-400 hover:text-black'}`}
+                className={`h-full flex items-center text-xs font-bold uppercase tracking-[0.15em] transition-colors border-b-2 ${cvMode === tab.id ? 'border-black text-black' : 'border-transparent text-gray-400 hover:text-black'}`}
               >
                 {tab.label}
-                {cvMode === tab.id && (
-                  <span className="absolute -bottom-[2px] left-0 w-full h-[5px] bg-black z-20" />
-                )}
               </button>
             ))}
           </div>
 
-          <div className="flex items-center gap-6 pb-6">
+          <div className="flex items-center gap-4">
             {draft && (
-              <button onClick={handleSaveToHistory} className="text-[11px] font-black uppercase tracking-widest text-black hover:text-orange-500 transition-colors">
+              <button onClick={handleSaveToHistory} className="text-xs font-bold uppercase tracking-widest text-black hover:text-orange-500 transition-colors">
                 Save
               </button>
             )}
-            <button onClick={() => { if (pdfUrl) URL.revokeObjectURL(pdfUrl); setDraft(null); setJDAnalysis(null); setRawJdText(''); setCVMode('original'); }} disabled={phase === 'generating'} className="text-[11px] font-black uppercase tracking-widest text-gray-400 hover:text-red-600 transition-colors disabled:opacity-50">
+            <button onClick={() => { if (pdfUrl) URL.revokeObjectURL(pdfUrl); setDraft(null); setJDAnalysis(null); setRawJdText(''); setCVMode('original'); }} disabled={phase === 'generating'} className="text-xs font-bold uppercase tracking-widest text-gray-400 hover:text-red-600 transition-colors disabled:opacity-50">
               Clear
+            </button>
+            <button onClick={toggleJDSidebar} className={`ml-4 border border-black px-4 py-2 text-xs font-bold uppercase tracking-widest transition-colors rounded-none ${isJDSidebarOpen ? 'bg-black text-white' : 'bg-white text-black hover:bg-orange-500 hover:text-white hover:border-orange-500'}`}>
+              JD Context
             </button>
           </div>
         </header>
 
-        {/* EDITOR SCROLL AREA with Brutalist Scrollbar */}
-        <div className="flex-1 overflow-y-auto bg-white scroll-smooth relative [&::-webkit-scrollbar]:w-2[&::-webkit-scrollbar-track]:bg-gray-100 [&::-webkit-scrollbar-thumb]:bg-black [&::-webkit-scrollbar-thumb]:rounded-none">
+        {/* EDITOR SCROLL AREA */}
+        <div className="flex-1 overflow-y-auto bg-white scroll-smooth relative pb-32">
           {phase === 'generating' ? (
              <div className="flex h-full items-center justify-center"><GenerationProgress /></div>
           ) : cvMode === 'tailored' ? (
-             draft ? <ReviewEditor /> : <div className="text-center py-32 font-black uppercase tracking-widest text-gray-300">No Draft Generated</div>
+             draft ? <ReviewEditor /> : <div className="text-center py-32 font-bold uppercase tracking-widest text-gray-300">No Draft Generated</div>
           ) : (
-             <div className="text-center py-32 font-black uppercase tracking-widest text-gray-300">Mode active</div>
+             <div className="text-center py-32 font-bold uppercase tracking-widest text-gray-300">Mode active</div>
           )}
         </div>
 
-        {/* FLOATING ASYMMETRICAL JD CONTEXT */}
-        <div className="absolute bottom-6 right-6 z-40 flex flex-col items-end">
-          {isJDSidebarOpen && (
-            <div className="bg-white border-4 border-black w-[400px] flex flex-col max-h-[calc(100vh-12rem)] shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-none animate-in fade-in slide-in-from-bottom-2 mb-3">
-              <div className="h-12 border-b-4 border-black flex items-center justify-between px-6 shrink-0 bg-black text-white">
-                <span className="text-[11px] font-black uppercase tracking-[0.15em]">Target Context</span>
-                <button onClick={toggleJDSidebar} className="hover:text-orange-500 transition-colors"><X size={16}/></button>
-              </div>
-              <div className="flex-1 overflow-y-auto p-6 space-y-6 [&::-webkit-scrollbar]:w-2[&::-webkit-scrollbar-track]:bg-gray-100 [&::-webkit-scrollbar-thumb]:bg-black [&::-webkit-scrollbar-thumb]:rounded-none">
-                <textarea
-                  className="w-full h-40 p-4 text-xs bg-gray-50 border-2 border-gray-200 focus:border-black outline-none resize-none text-black font-mono transition-colors rounded-none placeholder:text-gray-300"
-                  placeholder="PASTE TARGET JOB DESCRIPTION..."
-                  value={rawJdText} onChange={(e) => setRawJdText(e.target.value)} disabled={phase === 'generating'}
-                />
-                <button onClick={handleGenerate} disabled={!rawJdText.trim() || phase === 'generating'} className="w-full py-4 bg-black hover:bg-orange-500 text-white text-[11px] font-black uppercase tracking-[0.15em] transition-colors rounded-none disabled:opacity-50 flex items-center justify-center gap-2">
-                  {phase === 'generating' ? <Loader2 size={14} className="animate-spin" /> : <Zap size={14} />}
-                  {draft ? 'Update & Regenerate' : 'Generate Draft'}
-                </button>
+        {/* FLOATING PANEL: TARGET CONTEXT */}
+        {isJDSidebarOpen && (
+          <div className="absolute top-20 right-8 w-[400px] bg-white border-2 border-black z-50 flex flex-col max-h-[calc(100vh-10rem)] shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] rounded-none animate-in fade-in zoom-in-95">
+            <div className="h-12 border-b-2 border-black flex items-center justify-between px-6 shrink-0 bg-black text-white">
+              <span className="text-xs font-bold uppercase tracking-widest">Target Context</span>
+              <button onClick={toggleJDSidebar} className="hover:text-orange-500 transition-colors"><X size={16}/></button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-6 space-y-6">
+              <textarea
+                className="w-full h-40 p-4 text-xs bg-white border border-gray-300 focus:border-black outline-none resize-none text-black font-mono transition-colors rounded-none placeholder:text-gray-300"
+                placeholder="PASTE TARGET JOB DESCRIPTION..."
+                value={rawJdText} onChange={(e) => setRawJdText(e.target.value)} disabled={phase === 'generating'}
+              />
+              <button onClick={handleGenerate} disabled={!rawJdText.trim() || phase === 'generating'} className="w-full py-4 bg-black hover:bg-orange-500 text-white text-xs font-bold uppercase tracking-widest transition-colors rounded-none disabled:opacity-50 flex items-center justify-center gap-2">
+                {phase === 'generating' ? <Loader2 size={14} className="animate-spin" /> : <Zap size={14} />}
+                {draft ? 'Update & Regenerate' : 'Generate Draft'}
+              </button>
 
-                {jdAnalysis && (
-                  <div className="pt-6 border-t-2 border-gray-100 space-y-6">
-                    <div>
-                      <h3 className="text-[10px] font-black text-gray-400 uppercase tracking-[0.15em] mb-2">Role Target</h3>
-                      <div className="text-lg font-black text-black">{jdAnalysis.aspirational_title}</div>
-                      <div className="text-xs font-bold text-gray-500 mt-1 uppercase tracking-widest">{jdAnalysis.domain}</div>
-                    </div>
-                    <div>
-                      <h3 className="text-[10px] font-black text-gray-400 uppercase tracking-[0.15em] mb-3">Intent Stack</h3>
-                      <div className="flex flex-wrap gap-2">
-                        {jdAnalysis.intent_stack?.map((intent: string) => (
-                          <span key={intent} className="px-3 py-1.5 border-2 border-black text-black text-[10px] font-black uppercase tracking-widest rounded-none">{intent}</span>
-                        ))}
-                      </div>
-                    </div>
-                    <div>
-                      <h3 className="text-[10px] font-black text-gray-400 uppercase tracking-[0.15em] mb-3">Keywords</h3>
-                      <div className="flex flex-wrap gap-2">
-                        {jdAnalysis.keywords?.slice(0, 10).map((kw: string) => (
-                          <span key={kw} className="px-3 py-1.5 bg-gray-100 text-gray-600 text-[10px] uppercase font-bold tracking-widest rounded-none">{kw}</span>
-                        ))}
-                      </div>
+              {jdAnalysis && (
+                <div className="pt-6 border-t border-gray-200 space-y-6">
+                  <div>
+                    <h3 className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Role Target</h3>
+                    <div className="text-base font-bold text-black">{jdAnalysis.aspirational_title}</div>
+                    <div className="text-xs text-gray-500 mt-1 uppercase tracking-widest">{jdAnalysis.domain}</div>
+                  </div>
+                  <div>
+                    <h3 className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-3">Intent Stack</h3>
+                    <div className="flex flex-wrap gap-2">
+                      {jdAnalysis.intent_stack?.map((intent: string) => (
+                        <span key={intent} className="px-2 py-1 border border-black text-black text-[10px] font-bold uppercase rounded-none">{intent}</span>
+                      ))}
                     </div>
                   </div>
-                )}
-              </div>
+                  <div>
+                    <h3 className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-3">Keywords</h3>
+                    <div className="flex flex-wrap gap-2">
+                      {jdAnalysis.keywords?.slice(0, 10).map((kw: string) => (
+                        <span key={kw} className="px-2 py-1 bg-gray-100 text-gray-600 text-[10px] uppercase font-bold rounded-none">{kw}</span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
-          )}
-          <button onClick={toggleJDSidebar} className={`border-2 border-black px-6 py-3.5 text-[11px] font-black uppercase tracking-[0.15em] transition-colors rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] ${isJDSidebarOpen ? 'bg-black text-white' : 'bg-white text-black hover:bg-orange-500 hover:text-white hover:border-orange-500'}`}>
-            <Target size={14} className="inline mr-2 -mt-0.5"/>
-            JD Context {isJDSidebarOpen ? <ChevronDown size={14} className="inline ml-1 -mt-0.5"/> : <ChevronUp size={14} className="inline ml-1 -mt-0.5"/>}
-          </button>
-        </div>
+          </div>
+        )}
       </div>
 
       {/* 3. FLUSH SPLITTER */}
       <div 
-        className="w-[2px] bg-transparent z-40 cursor-col-resize relative flex justify-center group" 
+        className="w-[1px] bg-transparent z-40 cursor-col-resize relative flex justify-center group" 
         onMouseDown={() => setIsDragging(true)}
       >
         <div className="absolute inset-y-0 -left-2 w-5 bg-transparent" />
-        <div className="w-[2px] h-full bg-gray-200 group-hover:bg-orange-500 transition-colors" />
+        <div className="w-[1px] h-full bg-gray-200 group-hover:bg-orange-500 transition-colors" />
       </div>
 
       {/* 4. EDGE-TO-EDGE PDF VIEWER */}
@@ -273,8 +265,8 @@ export default function Home() {
         {isDragging && <div className="absolute inset-0 z-50 bg-transparent" />}
 
         <div className="absolute top-4 right-4 z-40">
-          <button onClick={handleDownload} disabled={!pdfUrl || isCompiling || phase === 'generating'} className="bg-black hover:bg-orange-500 text-white text-[10px] font-black uppercase tracking-[0.15em] px-4 py-2.5 transition-colors disabled:opacity-50 rounded-none flex items-center gap-2 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.15)]">
-            <Download size={12} strokeWidth={3} /> Export PDF
+          <button onClick={handleDownload} disabled={!pdfUrl || isCompiling || phase === 'generating'} className="bg-black hover:bg-orange-500 text-white text-xs font-bold uppercase tracking-widest px-6 py-3 transition-colors disabled:opacity-50 rounded-none flex items-center gap-2 shadow-2xl">
+            <Download size={14} /> Export PDF
           </button>
         </div>
 
@@ -282,19 +274,19 @@ export default function Home() {
           {!draft ? (
             <div className="flex flex-col items-center justify-center h-full text-gray-300">
               <FileText size={48} className="mb-4" strokeWidth={1} />
-              <p className="font-black text-xs uppercase tracking-[0.15em]">Awaiting Generation</p>
+              <p className="font-bold text-sm uppercase tracking-widest">Awaiting Generation</p>
             </div>
           ) : pdfUrl ? (
             <iframe src={`${pdfUrl}#toolbar=0&navpanes=0&view=FitH`} className="w-full h-full border-none" /> 
           ) : (
             <div className="flex flex-col items-center justify-center h-full text-gray-400">
               <Loader2 className="animate-spin mb-4" size={32} />
-              <p className="font-black text-[11px] uppercase tracking-[0.15em]">Compiling</p>
+              <p className="font-bold text-xs uppercase tracking-widest">Compiling</p>
             </div>
           )}
           
           {isCompiling && pdfUrl && (
-            <div className="absolute bottom-4 right-4 bg-orange-500 text-white px-6 py-3 rounded-none flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.15em] animate-pulse z-10">
+            <div className="absolute bottom-4 right-4 bg-orange-500 text-white px-4 py-2 rounded-none flex items-center gap-2 text-xs font-bold uppercase tracking-widest animate-pulse z-10">
               <Loader2 className="animate-spin" size={14} /> Rendering
             </div>
           )}
@@ -303,23 +295,23 @@ export default function Home() {
         {/* FLOATING TEMPLATE PICKER */}
         <div className="absolute bottom-6 left-6 z-40 flex flex-col items-start">
           {isTemplateBandOpen && (
-            <div className="bg-white border-4 border-black p-4 mb-3 flex gap-3 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-none animate-in fade-in slide-in-from-bottom-2">
+            <div className="bg-white border-2 border-black p-4 mb-3 flex gap-3 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-none animate-in fade-in slide-in-from-bottom-2">
               {templates.map(tmpl => (
                 <button 
                   key={tmpl.id} onClick={() => setTemplate(tmpl.id)} 
-                  className={`w-28 h-28 border-2 flex flex-col items-center justify-center transition-all rounded-none ${selectedTemplate === tmpl.id ? 'border-black bg-black text-white' : 'border-gray-200 bg-white hover:border-black text-gray-600'}`}
+                  className={`w-24 h-24 border flex flex-col items-center justify-center transition-all rounded-none ${selectedTemplate === tmpl.id ? 'border-black bg-black text-white' : 'border-gray-200 bg-white hover:border-black text-gray-600'}`}
                 >
-                  <LayoutTemplate size={24} className="mb-3 opacity-80" strokeWidth={1.5} />
-                  <span className="text-[10px] font-black text-center leading-tight uppercase tracking-widest px-2">{tmpl.display_name}</span>
+                  <LayoutTemplate size={20} className="mb-3 opacity-80" strokeWidth={1.5} />
+                  <span className="text-[9px] font-bold text-center leading-tight uppercase tracking-widest px-1">{tmpl.display_name}</span>
                 </button>
               ))}
             </div>
           )}
           <button 
             onClick={toggleTemplateBand} 
-            className="bg-white border-2 border-black text-black px-6 py-3.5 rounded-none flex items-center gap-3 hover:bg-orange-500 hover:text-white hover:border-orange-500 transition-colors text-[11px] font-black uppercase tracking-[0.15em] shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
+            className="bg-white border-2 border-black text-black px-6 py-3 rounded-none flex items-center gap-2 hover:bg-orange-500 hover:text-white hover:border-orange-500 transition-colors text-xs font-bold uppercase tracking-widest shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
           >
-            <LayoutTemplate size={16}/> Templates {isTemplateBandOpen ? <ChevronDown size={16}/> : <ChevronUp size={16}/>}
+            <LayoutTemplate size={14}/> Templates {isTemplateBandOpen ? <ChevronDown size={14}/> : <ChevronUp size={14}/>}
           </button>
         </div>
       </div>
