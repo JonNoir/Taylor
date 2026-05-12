@@ -16,7 +16,7 @@ export default function ReviewEditor() {
   const { 
     draft, updateField, addExperience, addEducation, addSkillCategory, addSkill, addHobby,
     toggleVisibility, deleteComponent, jdAnalysis, activeSection, 
-    reorderExperiences, reorderSkills, moveSkill, reorderEducation, reorderHobbies, reorderSkillCategories
+    reorderExperiences, reorderSkills, moveSkill, reorderEducation, reorderHobbies, reorderSkillCategories, reorderBullets, moveBullet
   } = useCVStore();
 
   const[refiningId, setRefiningId] = useState<string | null>(null);
@@ -52,12 +52,43 @@ export default function ReviewEditor() {
     finally { setRefiningId(null); setPromptOpenId(null); setPromptText(""); }
   };
 
+   const onExpDragOver = (e: DragOverEvent) => {
+    if (!draft) return; 
+    const { active, over } = e; 
+    if (!over) return;
+    
+    if (active.data.current?.type === 'Bullet') {
+      const activeExpId = active.data.current?.expId;
+      const overExpId = over.data.current?.type === 'Bullet' ? over.data.current?.expId : over.id; 
+      
+      if (activeExpId && overExpId && activeExpId !== overExpId) {
+        const exp = draft.experiences.find((x: any) => x.id === overExpId);
+        const overIndex = over.data.current?.type === 'Bullet' ? exp?.tailored_bullets.findIndex((b: any) => b.id === over.id) : exp?.tailored_bullets.length;
+        const newIndex = (overIndex !== undefined && overIndex >= 0) ? overIndex : (exp?.tailored_bullets.length || 0);
+        moveBullet(active.id as string, activeExpId, overExpId, newIndex);
+      }
+    }
+  };
+
   const onExpDragEnd = (e: DragEndEvent) => {
-    if (!draft) return; const { active, over } = e;
-    if (over && active.id !== over.id) {
+    if (!draft) return; 
+    const { active, over } = e;
+    if (!over || active.id === over.id) return;
+
+    if (active.data.current?.type === 'Experience') {
       const oldI = draft.experiences.findIndex((x: any) => x.id === active.id);
       const newI = draft.experiences.findIndex((x: any) => x.id === over.id);
-      reorderExperiences(oldI, newI);
+      if (oldI !== -1 && newI !== -1) reorderExperiences(oldI, newI);
+    } else if (active.data.current?.type === 'Bullet') {
+      const expId = active.data.current?.expId;
+      if (expId) {
+        const exp = draft.experiences.find((x: any) => x.id === expId);
+        if (exp) {
+          const oldI = exp.tailored_bullets.findIndex((b: any) => b.id === active.id);
+          const newI = exp.tailored_bullets.findIndex((b: any) => b.id === over.id);
+          if (oldI !== -1 && newI !== -1) reorderBullets(expId, oldI, newI);
+        }
+      }
     }
   };
 
@@ -152,16 +183,22 @@ export default function ReviewEditor() {
               { id: 'phone', label: 'PHONE', value: draft.contact.phone },
               { id: 'linkedin', label: 'LINKEDIN', value: draft.contact.linkedin },
               { id: 'github', label: 'PORTFOLIO', value: draft.contact.github },
-            ].map((item) => (
-              <div key={item.id} className="flex flex-col gap-1 group">
-                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{item.label}</label>
-                <input 
-                  className="w-full text-sm font-bold text-black border-b-[3px] border-gray-200 focus:border-black outline-none pb-1 bg-transparent transition-colors rounded-none" 
-                  value={item.value} 
-                  onChange={(e) => updateField('contact', item.id, e.target.value)} 
-                />
-              </div>
-            ))}
+            ].map((item) => {
+              const isUrl = item.id === 'linkedin' || item.id === 'github';
+              const isInvalidUrl = isUrl && item.value && !/^https?:\/\/|^[a-zA-Z0-9\-._~:/?#\[\]@!$&'()*+,;=]+$/.test(item.value);
+              
+              return (
+                <div key={item.id} className="flex flex-col gap-1 group">
+                  <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{item.label}</label>
+                  <input 
+                    className={`w-full text-sm font-bold text-black border-b-[3px] outline-none pb-1 bg-transparent transition-colors rounded-none ${isInvalidUrl ? 'border-red-300 focus:border-red-500' : 'border-gray-200 focus:border-black'}`}
+                    value={item.value} 
+                    onChange={(e) => updateField('contact', item.id, e.target.value)} 
+                  />
+                  {isInvalidUrl && <div className="text-[9px] text-red-500 mt-1">⚠ URL looks invalid</div>}
+                </div>
+              );
+            })}
           </div>
 
           <div className={`space-y-4 ${visibilityClass(draft.about.visible)}`}>
@@ -198,7 +235,7 @@ export default function ReviewEditor() {
             <button onClick={addExperience} className="text-[10px] font-black uppercase tracking-widest text-white bg-black hover:bg-orange-500 px-6 py-2 transition-colors rounded-none flex items-center gap-2"><Plus size={14} strokeWidth={3}/> Add Position</button>
           </div>
           
-          <DndContext id="dnd-exp" sensors={sensors} collisionDetection={closestCenter} onDragEnd={onExpDragEnd}>
+          <DndContext id="dnd-exp" sensors={sensors} collisionDetection={closestCenter} onDragOver={onExpDragOver} onDragEnd={onExpDragEnd}>
             <SortableContext items={draft.experiences.map((e: any) => e.id)} strategy={verticalListSortingStrategy}>
               <div className="space-y-16">
                 {draft.experiences.map((exp: ExperienceSection) => (
@@ -272,48 +309,38 @@ export default function ReviewEditor() {
 // ==========================================
 
 function SortableExperience({ exp, sensors, promptOpenId, setPromptOpenId, promptText, setPromptText, handleRegenBullet, refiningId }: any) {
-  const { updateField, toggleVisibility, deleteComponent, addBullet, reorderBullets } = useCVStore();
+  const { updateField, toggleVisibility, deleteComponent, addBullet } = useCVStore();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: exp.id, data: { type: 'Experience' } });
   
-  const onBulletDragEnd = (e: DragEndEvent) => {
-    const { active, over } = e;
-    if (over && active.id !== over.id) {
-      const oldI = exp.tailored_bullets.findIndex((b: any) => b.id === active.id);
-      const newI = exp.tailored_bullets.findIndex((b: any) => b.id === over.id);
-      reorderBullets(exp.id, oldI, newI);
-    }
-  };
-
   const style = { transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.5 : 1, zIndex: isDragging ? 10 : 1 };
 
   return (
-    <div ref={setNodeRef} style={style} className={`group/exp relative border-b-2 border-gray-100 pb-12 ${visibilityClass(exp.visible)}`}>
-      {/* Flush Architectural Gutter Controls */}
-      <div className="absolute -left-12 top-2 flex flex-col items-center gap-4 opacity-0 group-hover/exp:opacity-100 transition-opacity z-10">
-        <div {...attributes} {...listeners} className="text-gray-300 hover:text-black cursor-grab active:cursor-grabbing"><GripVertical size={18}/></div>
-        <button onClick={() => toggleVisibility(exp.id)} className="text-gray-300 hover:text-black">{exp.visible ? <Eye size={18}/> : <EyeOff size={18}/>}</button>
-        <button onClick={() => deleteComponent(exp.id)} className="text-gray-300 hover:text-red-500"><Trash2 size={18}/></button>
-      </div>
-
+    <div ref={setNodeRef} style={style} className={`relative border-b border-gray-200 pb-12 ${visibilityClass(exp.visible)}`}>
       <div className="flex flex-col md:flex-row justify-between items-start gap-8 mb-8">
+        
+        {/* Left Side Controls - ALWAYS VISIBLE BUT SUBTLE */}
+        <div className="flex flex-col gap-4 w-8 pt-1">
+          <div {...attributes} {...listeners} className="text-gray-300 hover:text-orange-500 transition-colors cursor-grab active:cursor-grabbing"><GripVertical size={18}/></div>
+          <button onClick={() => toggleVisibility(exp.id)} className="text-gray-300 hover:text-black transition-colors">{exp.visible ? <Eye size={18}/> : <EyeOff size={18}/>}</button>
+          <button onClick={() => deleteComponent(exp.id)} className="text-gray-300 hover:text-red-500 transition-colors"><Trash2 size={18}/></button>
+        </div>
+
         <div className="flex-1 space-y-2 w-full">
-          <input className="w-full font-black text-2xl text-black border-b-[3px] border-transparent hover:border-gray-200 focus:border-black outline-none bg-transparent transition-colors rounded-none placeholder:text-gray-200" value={exp.role} onChange={(e) => updateField(exp.id, 'role', e.target.value)} placeholder="ROLE TITLE" />
-          <input className="w-full font-bold text-lg text-gray-400 border-b-[3px] border-transparent hover:border-gray-200 focus:border-black outline-none bg-transparent transition-colors rounded-none placeholder:text-gray-200" value={exp.company} onChange={(e) => updateField(exp.id, 'company', e.target.value)} placeholder="COMPANY" />
+          <input className="w-full font-black text-2xl text-black border-b border-transparent hover:border-gray-200 focus:border-black outline-none bg-transparent transition-colors rounded-none placeholder:text-gray-200" value={exp.role} onChange={(e) => updateField(exp.id, 'role', e.target.value)} placeholder="ROLE TITLE" />
+          <input className="w-full font-bold text-base text-gray-500 border-b border-transparent hover:border-gray-200 focus:border-black outline-none bg-transparent transition-colors rounded-none placeholder:text-gray-200" value={exp.company} onChange={(e) => updateField(exp.id, 'company', e.target.value)} placeholder="COMPANY" />
         </div>
         
-        <div className="shrink-0 w-40">
-          <input className="w-full text-right font-mono font-bold text-[10px] uppercase tracking-[0.15em] text-black border-b-[3px] border-transparent hover:border-gray-200 focus:border-black outline-none bg-transparent transition-colors rounded-none placeholder:text-gray-200" value={exp.dates} onChange={(e) => updateField(exp.id, 'dates', e.target.value)} placeholder="DATES" />
+        <div className="shrink-0 w-32">
+          <input className="w-full text-right font-mono text-xs uppercase tracking-widest text-black border-b border-transparent hover:border-gray-200 focus:border-black outline-none bg-transparent transition-colors rounded-none placeholder:text-gray-200" value={exp.dates} onChange={(e) => updateField(exp.id, 'dates', e.target.value)} placeholder="DATES" />
         </div>
       </div>
       
-      <DndContext id={`dnd-bull-${exp.id}`} sensors={sensors} collisionDetection={closestCenter} onDragEnd={onBulletDragEnd}>
-        <SortableContext items={exp.tailored_bullets.map((b: any) => b.id)} strategy={verticalListSortingStrategy}>
-          <div className="space-y-4 pl-0">
-             {exp.tailored_bullets.map((b: any) => <SortableBullet key={b.id} bullet={b} expId={exp.id} promptOpenId={promptOpenId} setPromptOpenId={setPromptOpenId} promptText={promptText} setPromptText={setPromptText} handleRegenBullet={handleRegenBullet} refiningId={refiningId} />)}
-             <button onClick={() => addBullet(exp.id)} className="text-[10px] font-black uppercase tracking-widest text-gray-400 hover:text-black transition-colors flex items-center gap-1 mt-6"><Plus size={12} strokeWidth={3} /> Add Point</button>
-          </div>
-        </SortableContext>
-      </DndContext>
+      <SortableContext items={exp.tailored_bullets.map((b: any) => b.id)} strategy={verticalListSortingStrategy}>
+        <div className="space-y-4 pl-12 border-l border-gray-100">
+           {exp.tailored_bullets.map((b: any) => <SortableBullet key={b.id} bullet={b} expId={exp.id} promptOpenId={promptOpenId} setPromptOpenId={setPromptOpenId} promptText={promptText} setPromptText={setPromptText} handleRegenBullet={handleRegenBullet} refiningId={refiningId} />)}
+           <button onClick={() => addBullet(exp.id)} className="text-[10px] font-bold uppercase tracking-widest text-gray-400 hover:text-orange-500 transition-colors flex items-center gap-1 mt-6"><Plus size={12} /> Add Point</button>
+        </div>
+      </SortableContext>
     </div>
   )
 }
@@ -321,24 +348,23 @@ function SortableExperience({ exp, sensors, promptOpenId, setPromptOpenId, promp
 function SortableSkillCategory({ cat }: any) {
   const { updateField, toggleVisibility, deleteComponent, addSkill } = useCVStore();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: cat.id, data: { type: 'Category' } });
+  
   const style = { transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.5 : 1, position: 'relative' as const, zIndex: isDragging ? 20 : 1 };
 
   return (
-    <div ref={setNodeRef} style={style} className={`group/cat border-b-2 border-gray-100 pb-10 ${visibilityClass(cat.visible)}`}>
-      <div className="absolute -left-12 top-1 flex flex-col items-center gap-4 opacity-0 group-hover/cat:opacity-100 transition-opacity z-10">
-        <div {...attributes} {...listeners} className="text-gray-300 hover:text-black cursor-grab active:cursor-grabbing"><GripVertical size={18}/></div>
-        <button onClick={() => toggleVisibility(cat.id)} className="text-gray-300 hover:text-black">{cat.visible ? <Eye size={16}/> : <EyeOff size={16}/>}</button>
-        <button onClick={() => deleteComponent(cat.id)} className="text-gray-300 hover:text-red-500"><Trash2 size={16}/></button>
-      </div>
-
+    <div ref={setNodeRef} style={style} className={`border-b border-gray-200 pb-10 ${visibilityClass(cat.visible)}`}>
       <div className="flex items-center gap-4 mb-6">
-        <input className="font-black text-xl text-black uppercase tracking-widest outline-none bg-transparent border-b-[3px] border-transparent hover:border-gray-200 focus:border-black transition-colors rounded-none" value={cat.category} onChange={(e) => updateField(cat.id, 'category', e.target.value)} />
+        <div {...attributes} {...listeners} className="text-gray-300 hover:text-orange-500 transition-colors cursor-grab active:cursor-grabbing"><GripVertical size={18}/></div>
+        <input className="font-bold text-lg text-black uppercase tracking-widest outline-none bg-transparent border-b border-transparent hover:border-gray-200 focus:border-black transition-colors rounded-none" value={cat.category} onChange={(e) => updateField(cat.id, 'category', e.target.value)} />
+        <div className="flex gap-3 ml-auto">
+          <button onClick={() => toggleVisibility(cat.id)} className="text-gray-300 hover:text-black transition-colors"><Eye size={16}/></button>
+          <button onClick={() => deleteComponent(cat.id)} className="text-gray-300 hover:text-red-500 transition-colors"><Trash2 size={16}/></button>
+        </div>
       </div>
-      
       <SortableContext id={cat.id} items={cat.skills.map((s: any) => s.id)} strategy={rectSortingStrategy}>
-        <div className="flex flex-wrap gap-3 items-center">
+        <div className="flex flex-wrap gap-3 items-center pl-8">
           {cat.skills.map((s: SkillItem) => <SortableSkill key={s.id} skill={s} catId={cat.id} />)}
-          <button onClick={() => addSkill(cat.id)} className="px-4 py-1.5 border-2 border-dashed border-gray-300 text-[10px] font-black uppercase tracking-widest text-gray-400 hover:border-black hover:text-black transition-colors rounded-none flex items-center gap-1"><Plus size={12} strokeWidth={3}/> Add</button>
+          <button onClick={() => addSkill(cat.id)} className="p-2 border border-dashed border-gray-300 text-gray-400 hover:border-black hover:text-black transition-colors rounded-none"><Plus size={14}/></button>
         </div>
       </SortableContext>
     </div>
@@ -347,25 +373,24 @@ function SortableSkillCategory({ cat }: any) {
 
 function SortableBullet({ bullet, expId, promptOpenId, setPromptOpenId, promptText, setPromptText, handleRegenBullet, refiningId }: any) {
   const { updateField, deleteComponent, toggleVisibility } = useCVStore();
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: bullet.id });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: bullet.id, data: { type: 'Bullet', expId } });
+  
   const style = { transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.4 : 1, zIndex: isDragging ? 10 : 1 };
 
   return (
-    <div ref={setNodeRef} style={style} className={`flex items-start gap-4 group/bullet relative ${visibilityClass(bullet.visible)}`}>
-      <div className="absolute -left-6 top-1.5 opacity-0 group-hover/bullet:opacity-100 transition-opacity">
-        <div {...attributes} {...listeners} className="text-gray-300 hover:text-black cursor-grab active:cursor-grabbing"><GripVertical size={14} /></div>
-      </div>
+    <div ref={setNodeRef} style={style} className={`flex items-start gap-4 relative ${visibilityClass(bullet.visible)}`}>
+      <div {...attributes} {...listeners} className="mt-1 text-gray-300 hover:text-orange-500 transition-colors cursor-grab active:cursor-grabbing shrink-0"><GripVertical size={14} /></div>
       <div className="flex-1 flex flex-col gap-2">
-        <textarea className="w-full text-[15px] font-medium text-gray-800 leading-relaxed outline-none resize-none min-h-[32px] overflow-hidden bg-transparent border-b-[3px] border-transparent hover:border-gray-200 focus:border-black transition-colors rounded-none" value={bullet.text} onChange={(e) => updateField(bullet.id, 'text', e.target.value, expId)} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = `${e.currentTarget.scrollHeight}px`; }} />
+        <textarea className="w-full text-sm text-gray-700 leading-relaxed outline-none resize-none min-h-[44px] overflow-hidden bg-transparent border-b border-transparent hover:border-gray-200 focus:border-black transition-colors rounded-none" value={bullet.text} onChange={(e) => updateField(bullet.id, 'text', e.target.value, expId)} onInput={(e) => { e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = `${e.currentTarget.scrollHeight}px`; }} />
         {promptOpenId === bullet.id && (
           <div className="flex gap-4 items-center animate-in fade-in mt-2">
-             <input autoFocus className="flex-1 text-sm font-bold border-b-[4px] border-orange-500 pb-1 focus:outline-none bg-transparent text-black rounded-none placeholder:text-gray-300 placeholder:italic" placeholder="Rewrite instruction..." value={promptText} onChange={e => setPromptText(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleRegenBullet(expId, bullet.id, bullet.text)} />
-             <button onClick={() => { setPromptOpenId(null); setPromptText(""); }} className="text-gray-400 hover:text-black"><X size={16}/></button>
+             <input autoFocus className="flex-1 text-sm border-b-2 border-orange-500 pb-1 focus:outline-none bg-transparent text-black rounded-none placeholder:text-gray-300 placeholder:italic" placeholder="Rewrite instruction..." value={promptText} onChange={e => setPromptText(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleRegenBullet(expId, bullet.id, bullet.text)} />
+             <button onClick={() => { setPromptOpenId(null); setPromptText(""); }} className="text-gray-400 hover:text-red-500 transition-colors"><X size={14}/></button>
           </div>
         )}
       </div>
-      <div className={`flex items-center gap-3 transition-opacity pt-1 ${promptOpenId === bullet.id ? 'opacity-100' : 'opacity-0 group-hover/bullet:opacity-100'}`}>
-        <button onClick={() => setPromptOpenId(promptOpenId === bullet.id ? null : bullet.id)} disabled={refiningId === bullet.id} className={`text-[10px] font-black uppercase tracking-widest hover:text-orange-500 transition-colors ${promptOpenId === bullet.id ? 'text-orange-500' : 'text-gray-300'}`}>{refiningId === bullet.id ? '...' : 'Fix'}</button>
+      <div className={`flex items-center gap-3 pt-1`}>
+        <button onClick={() => setPromptOpenId(promptOpenId === bullet.id ? null : bullet.id)} disabled={refiningId === bullet.id} className={`text-xs font-bold uppercase tracking-widest hover:text-orange-500 transition-colors ${promptOpenId === bullet.id ? 'text-orange-500' : 'text-gray-300'}`}>{refiningId === bullet.id ? '...' : 'Fix'}</button>
         <button onClick={() => toggleVisibility(bullet.id, expId)} className="text-gray-300 hover:text-black transition-colors">{bullet.visible ? <Eye size={14}/> : <EyeOff size={14}/>}</button>
         <button onClick={() => deleteComponent(bullet.id, expId)} className="text-gray-300 hover:text-red-500 transition-colors"><Trash2 size={14}/></button>
       </div>
@@ -376,21 +401,22 @@ function SortableBullet({ bullet, expId, promptOpenId, setPromptOpenId, promptTe
 function SortableEducation({ edu }: any) {
   const { updateField, deleteComponent, toggleVisibility } = useCVStore();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: edu.id });
+  
   const style = { transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.4 : 1 };
 
   return (
-    <div ref={setNodeRef} style={style} className={`flex gap-6 items-start group/edu relative border-b-2 border-gray-100 pb-8 ${visibilityClass(edu.visible)}`}>
-      <div className="absolute -left-12 top-1 flex flex-col items-center gap-4 opacity-0 group-hover/edu:opacity-100 transition-opacity z-10">
-        <div {...attributes} {...listeners} className="text-gray-300 hover:text-black cursor-grab active:cursor-grabbing"><GripVertical size={16}/></div>
-        <button onClick={() => toggleVisibility(edu.id)} className="text-gray-300 hover:text-black">{edu.visible ? <Eye size={16}/> : <EyeOff size={16}/>}</button>
-        <button onClick={() => deleteComponent(edu.id)} className="text-gray-300 hover:text-red-500"><Trash2 size={16}/></button>
+    <div ref={setNodeRef} style={style} className={`flex gap-6 items-start relative border-b border-gray-200 pb-6 ${visibilityClass(edu.visible)}`}>
+      <div className="flex flex-col items-center gap-3 w-8 pt-1">
+        <div {...attributes} {...listeners} className="text-gray-300 hover:text-orange-500 transition-colors cursor-grab active:cursor-grabbing"><GripVertical size={16}/></div>
+        <button onClick={() => toggleVisibility(edu.id)} className="text-gray-300 hover:text-black transition-colors"><EyeOff size={16}/></button>
+        <button onClick={() => deleteComponent(edu.id)} className="text-gray-300 hover:text-red-500 transition-colors"><Trash2 size={16}/></button>
       </div>
       <div className="flex-1 space-y-2 w-full">
-        <input className="w-full font-black text-xl text-black border-b-[3px] border-transparent hover:border-gray-200 focus:border-black outline-none bg-transparent transition-colors rounded-none placeholder:text-gray-200" value={edu.school} onChange={(e) => updateField(edu.id, 'school', e.target.value)} placeholder="INSTITUTION" />
-        <input className="w-full font-bold text-base text-gray-500 border-b-[3px] border-transparent hover:border-gray-200 focus:border-black outline-none bg-transparent transition-colors rounded-none placeholder:text-gray-200" value={edu.major} onChange={(e) => updateField(edu.id, 'major', e.target.value)} placeholder="DEGREE / MAJOR" />
+        <input className="w-full font-bold text-lg text-black border-b border-transparent hover:border-gray-200 focus:border-black outline-none bg-transparent transition-colors rounded-none placeholder:text-gray-200" value={edu.school} onChange={(e) => updateField(edu.id, 'school', e.target.value)} placeholder="INSTITUTION" />
+        <input className="w-full text-sm text-gray-500 border-b border-transparent hover:border-gray-200 focus:border-black outline-none bg-transparent transition-colors rounded-none placeholder:text-gray-200" value={edu.major} onChange={(e) => updateField(edu.id, 'major', e.target.value)} placeholder="DEGREE / MAJOR" />
       </div>
-      <div className="shrink-0 w-40">
-        <input className="w-full text-right font-bold font-mono text-[10px] uppercase tracking-[0.15em] text-black border-b-[3px] border-transparent hover:border-gray-200 focus:border-black outline-none bg-transparent transition-colors rounded-none placeholder:text-gray-200" value={edu.dates} onChange={(e) => updateField(edu.id, 'dates', e.target.value)} placeholder="DATES" />
+      <div className="shrink-0 w-32">
+        <input className="w-full text-right font-mono text-xs uppercase tracking-widest text-black border-b border-transparent hover:border-gray-200 focus:border-black outline-none bg-transparent transition-colors rounded-none placeholder:text-gray-200" value={edu.dates} onChange={(e) => updateField(edu.id, 'dates', e.target.value)} placeholder="DATES" />
       </div>
     </div>
   );
@@ -399,14 +425,15 @@ function SortableEducation({ edu }: any) {
 function SortableSkill({ skill, catId }: any) {
   const { updateField, deleteComponent, toggleVisibility } = useCVStore();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: skill.id, data: { type: 'Skill', catId } });
+  
   const style = { transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.4 : 1 };
 
   return (
-    <div ref={setNodeRef} style={style} className={`group/pill flex items-center gap-1 px-3 py-1.5 text-[10px] font-black uppercase tracking-widest transition-all border-2 rounded-none ${skill.visible ? 'border-black text-black bg-white' : 'border-gray-200 text-gray-400 line-through bg-gray-50'}`}>
-      <div {...attributes} {...listeners} className="text-gray-300 hover:text-black cursor-grab active:cursor-grabbing pr-1"><GripVertical size={12} /></div>
-      <input className="bg-transparent font-black outline-none min-w-[60px] focus:min-w-[120px] transition-all text-ellipsis" value={skill.label} onChange={(e) => updateField(skill.id, 'label', e.target.value, catId)} />
-      <button onClick={() => toggleVisibility(skill.id, catId)} className="opacity-0 group-hover/pill:opacity-100 hover:text-black pl-1"><EyeOff size={10}/></button>
-      <button onClick={() => deleteComponent(skill.id, catId)} className="opacity-0 group-hover/pill:opacity-100 hover:text-red-500 pl-1"><X size={12}/></button>
+    <div ref={setNodeRef} style={style} className={`flex items-center gap-1 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest transition-all border rounded-none ${skill.visible ? 'border-black text-black bg-white' : 'border-gray-200 text-gray-400 line-through bg-gray-50'}`}>
+      <div {...attributes} {...listeners} className="text-gray-300 hover:text-orange-500 transition-colors cursor-grab active:cursor-grabbing pr-1"><GripVertical size={12} /></div>
+      <input className="bg-transparent outline-none min-w-[60px] focus:min-w-[120px] transition-all text-ellipsis" value={skill.label} onChange={(e) => updateField(skill.id, 'label', e.target.value, catId)} />
+      <button onClick={() => toggleVisibility(skill.id, catId)} className="text-gray-300 hover:text-orange-500 pl-1 transition-colors"><EyeOff size={10}/></button>
+      <button onClick={() => deleteComponent(skill.id, catId)} className="text-gray-300 hover:text-red-500 pl-1 transition-colors"><X size={12}/></button>
     </div>
   );
 }
@@ -414,14 +441,15 @@ function SortableSkill({ skill, catId }: any) {
 function SortableHobby({ hobby, draftId }: any) {
   const { updateField, deleteComponent, toggleVisibility } = useCVStore();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: hobby.id });
+  
   const style = { transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.4 : 1 };
 
   return (
-    <div ref={setNodeRef} style={style} className={`group/pill flex items-center gap-1 px-3 py-1.5 text-[10px] font-black uppercase tracking-widest transition-all border-2 rounded-none ${hobby.visible ? 'border-black text-black bg-white' : 'border-gray-200 text-gray-400 line-through bg-gray-50'}`}>
-      <div {...attributes} {...listeners} className="text-gray-300 hover:text-black cursor-grab active:cursor-grabbing pr-1"><GripVertical size={12} /></div>
-      <input className="bg-transparent font-black outline-none min-w-[60px] focus:min-w-[120px] transition-all text-ellipsis" value={hobby.label} onChange={(e) => updateField(hobby.id, 'label', e.target.value, draftId)} />
-      <button onClick={() => toggleVisibility(hobby.id, draftId)} className="opacity-0 group-hover/pill:opacity-100 hover:text-black pl-1"><EyeOff size={10}/></button>
-      <button onClick={() => deleteComponent(hobby.id, draftId)} className="opacity-0 group-hover/pill:opacity-100 hover:text-red-500 pl-1"><X size={12}/></button>
+    <div ref={setNodeRef} style={style} className={`flex items-center gap-1 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest transition-all border rounded-none ${hobby.visible ? 'border-black text-black bg-white' : 'border-gray-200 text-gray-400 line-through bg-gray-50'}`}>
+      <div {...attributes} {...listeners} className="text-gray-300 hover:text-orange-500 transition-colors cursor-grab active:cursor-grabbing pr-1"><GripVertical size={12} /></div>
+      <input className="bg-transparent outline-none min-w-[60px] focus:min-w-[120px] transition-all text-ellipsis" value={hobby.label} onChange={(e) => updateField(hobby.id, 'label', e.target.value, draftId)} />
+      <button onClick={() => toggleVisibility(hobby.id, draftId)} className="text-gray-300 hover:text-orange-500 pl-1 transition-colors"><EyeOff size={10}/></button>
+      <button onClick={() => deleteComponent(hobby.id, draftId)} className="text-gray-300 hover:text-red-500 pl-1 transition-colors"><X size={12}/></button>
     </div>
   );
 }

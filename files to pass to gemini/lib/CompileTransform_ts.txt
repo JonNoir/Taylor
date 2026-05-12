@@ -1,5 +1,28 @@
 import { TailoredCV } from './types';
 
+const cleanUrl = (url: string) => {
+  if (!url || typeof url !== 'string') return "";
+  
+  let normalized = url.trim();
+  
+  // If it's just text without protocol, try to make it a URL
+  if (normalized && !/^https?:\/\//i.test(normalized)) {
+    // Handle common cases like "linkedin.com/in/..." or just domain names
+    normalized = `https://${normalized}`;
+  }
+
+  try {
+    const u = new URL(normalized);
+    // Return clean origin + pathname, no query params or fragments
+    const result = `${u.origin}${u.pathname}`;
+    return result;
+  } catch (e) {
+    // If URL parsing fails, return empty instead of the broken URL
+    // This prevents Typst from crashing
+    return "";
+  }
+};
+
 export function prepareCompilePayload(draft: TailoredCV): object {
   // THE ONLY place UI state is stripped before sending to Typst.
   // Every array defaults to [] — never null/undefined (Typst crashes on null).
@@ -16,8 +39,8 @@ export function prepareCompilePayload(draft: TailoredCV): object {
       contact: draft.contact?.visible ? {
         email:    draft.contact?.email    ?? '',
         phone:    draft.contact?.phone    ?? '',
-        linkedin: draft.contact?.linkedin ?? '',
-        github:   draft.contact?.github   ?? '',
+        linkedin: cleanUrl(draft.contact?.linkedin ?? ''),
+        github:   cleanUrl(draft.contact?.github   ?? ''),
       } : { email: '', phone: '', linkedin: '', github: '' },
       languages: [],
       education: (draft.education ?? [])

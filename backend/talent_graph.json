@@ -5,7 +5,7 @@
         "id": "sk_ai_op_lev",
         "label": "AI-Driven Operational Leverage",
         "type": "inferred",
-        "strength_score": 0.803,
+        "strength_score": 0.816,
         "evidence": [
           {
             "job_id": "exp_freela_42d8bc",
@@ -112,8 +112,47 @@
             "score": 0.35200000000000004
           },
           {
+            "job_id": "exp_freela_cca177",
+            "context": "Integrated AI workflows into the creative process to eliminate production friction, reducing costs and accelerating project delivery.",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": true,
+            "score": 0.35200000000000004
+          },
+          {
             "job_id": "exp_nonsto_c509de",
             "context": "AI Systems Optimization: Implemented AI-driven workflows to automate screening, reducing operational drag and recruitment time-cycles by 20%.",
+            "context_scale": 1.2,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 20.0,
+              "type": "percentage",
+              "multiplier": 1.3
+            },
+            "has_named_entity": true,
+            "score": 0.3432
+          },
+          {
+            "job_id": "exp_nonsto_c509de",
+            "context": "Implemented AI-driven workflows to automate screening, reducing operational drag and recruitment time-cycles by 20%.",
+            "context_scale": 1.2,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 20.0,
+              "type": "percentage",
+              "multiplier": 1.3
+            },
+            "has_named_entity": true,
+            "score": 0.3432
+          },
+          {
+            "job_id": "exp_nonsto_c509de",
+            "context": "Developed and implemented AI-driven workflows to automate screening, reducing operational drag and recruitment time-cycles by 20%",
             "context_scale": 1.2,
             "magnitude": {
               "has_metric": true,
@@ -139,10 +178,10 @@
           }
         ],
         "transferability_vector": [
-          "Digital Transformation",
-          "Operational Efficiency",
-          "Data-Driven Decision Making",
-          "Innovation Management"
+          "Artificial Intelligence",
+          "Operations Management",
+          "Process Automation",
+          "Data Analytics"
         ]
       },
       {
@@ -267,8 +306,21 @@
         "id": "sk_growth_eng",
         "label": "Growth Engineering",
         "type": "inferred",
-        "strength_score": 0.405,
+        "strength_score": 0.632,
         "evidence": [
+          {
+            "job_id": "exp_freela_cca177",
+            "context": "Growth Engineering: Designed customer acquisition and conversion strategies to transform creative assets into scalable revenue engines.",
+            "context_scale": 1.4,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": null,
+              "type": "geographic_scope",
+              "multiplier": 1.2
+            },
+            "has_named_entity": true,
+            "score": 0.6719999999999999
+          },
           {
             "job_id": "exp_limpid_5c9241",
             "context": "Designed cross-functional workflows resulting in 22% growth in lead generation.",
@@ -282,6 +334,12 @@
             },
             "has_named_entity": false
           }
+        ],
+        "transferability_vector": [
+          "Growth Strategy",
+          "Marketing Operations",
+          "Sales Operations",
+          "Business Development"
         ]
       },
       {
@@ -2540,13 +2598,39 @@
         "id": "sk_6bedf5",
         "label": "Systemic Friction Diagnosis",
         "transferability_vector": [
+          "Operational Efficiency",
           "Change Management",
-          "Operational Optimization",
-          "Talent Acquisition",
-          "Sales Operations"
+          "Process Optimization",
+          "Supply Chain Management"
         ],
         "type": "inferred",
         "evidence": [
+          {
+            "job_id": "exp_freela_cca177",
+            "context": "Integrated AI workflows to eliminate production friction, reducing costs by 40% and accelerating project delivery by 50%",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 40.0,
+              "type": "percentage",
+              "multiplier": 1.3
+            },
+            "has_named_entity": true,
+            "score": 0.5720000000000001
+          },
+          {
+            "job_id": "exp_limpid_e7e0c9",
+            "context": "Spearheaded energy contract negotiations and optimizations for B2B clients, driving impactful results in the French market.",
+            "context_scale": 0.8,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": true,
+            "score": 0.21760000000000002
+          },
           {
             "job_id": "exp_nonsto_c509de",
             "context": "Analyzed 'want/don't want' friction points to synchronize candidate motivations with client expectations and ensure long-term fit.",
@@ -2559,21 +2643,47 @@
             },
             "has_named_entity": false,
             "score": 0.17600000000000002
+          },
+          {
+            "job_id": "exp_nonsto_c509de",
+            "context": "Diagnosed and mitigated key friction points to synchronize candidate motivations with client expectations",
+            "context_scale": 1.2,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.17600000000000002
           }
         ],
-        "strength_score": 0.15
+        "strength_score": 0.533
       },
       {
         "id": "sk_fb79ea",
         "label": "Value Chain & Ecosystem Mapping",
         "transferability_vector": [
-          "Supply Chain Management",
           "Business Development",
-          "Market Research",
-          "Strategic Partnerships"
+          "Market Analysis",
+          "Strategic Planning",
+          "Innovation Management"
         ],
         "type": "inferred",
         "evidence": [
+          {
+            "job_id": "exp_freela_cca177",
+            "context": "Developed and implemented comprehensive creative frameworks that aligned brand mechanics with core business objectives",
+            "context_scale": 1.2,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": null,
+              "type": "geographic_scope",
+              "multiplier": 1.2
+            },
+            "has_named_entity": false,
+            "score": 0.4799999999999999
+          },
           {
             "job_id": "exp_limpid_e7e0c9",
             "context": "Spearheaded energy contract negotiations and optimizations for B2B clients, driving impactful results in the French market.",
@@ -2586,18 +2696,57 @@
             },
             "has_named_entity": true,
             "score": 0.2992
+          },
+          {
+            "job_id": "exp_limpid_e7e0c9",
+            "context": "Developed and implemented data-driven energy optimization strategies for B2B clients in the Czech Republic",
+            "context_scale": 1.0,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": true,
+            "score": 0.272
+          },
+          {
+            "job_id": "exp_limpid_e7e0c9",
+            "context": "Achieved significant energy cost reductions through strategic account management and client advisory.",
+            "context_scale": 1.0,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.22666666666666668
+          },
+          {
+            "job_id": "exp_nonsto_c509de",
+            "context": "Deconstructed the pharma regulatory landscape to align niche talent with complex organizational requirements.",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.16133333333333336
           }
         ],
-        "strength_score": 0.254
+        "strength_score": 0.478
       },
       {
         "id": "sk_fecf26",
         "label": "Technical Solution Sales & Negotiation (B2B/B2C)",
         "transferability_vector": [
-          "B2B Sales",
-          "Technical Sales",
+          "Sales Operations",
           "Account Management",
-          "Revenue Operations"
+          "Technical Sales",
+          "Business Development"
         ],
         "type": "inferred",
         "evidence": [
@@ -2613,9 +2762,74 @@
             },
             "has_named_entity": false,
             "score": 0.6066666666666667
+          },
+          {
+            "job_id": "exp_inside_1700ed",
+            "context": "Drove +$500k in global hardware sales in 9 months by leveraging existing pipelines and opening new international channels.",
+            "context_scale": 1.2,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 500000.0,
+              "type": "revenue",
+              "multiplier": 1.4
+            },
+            "has_named_entity": false,
+            "score": 0.5599999999999999
+          },
+          {
+            "job_id": "exp__dc3488",
+            "context": "Spearheaded the design and implementation of a custom sales workflow automation, resulting in a +30% reduction in manual data entry and a significant boost in sales team productivity",
+            "context_scale": 1.0,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 30.0,
+              "type": "percentage",
+              "multiplier": 1.4
+            },
+            "has_named_entity": false,
+            "score": 0.4666666666666666
+          },
+          {
+            "job_id": "exp_limpid_e7e0c9",
+            "context": "Spearheaded energy contract negotiations and optimizations for B2B clients, driving impactful results in the French market.",
+            "context_scale": 1.0,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": true,
+            "score": 0.272
+          },
+          {
+            "job_id": "exp_ecosav_c00cca",
+            "context": "Optimized sales routes using satellite data to maximize coverage and minimize waste, thereby streamlining sales operations and enhancing efficiency",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": null,
+              "type": "geographic_scope",
+              "multiplier": 1.2
+            },
+            "has_named_entity": false,
+            "score": 0.044000000000000004
+          },
+          {
+            "job_id": "exp_ecosav_c00cca",
+            "context": "Conducted door-to-door sales, delivering persuasive presentations to close sales and consistently meet performance targets.",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.02933333333333334
           }
         ],
-        "strength_score": 0.516
+        "strength_score": 0.631
       },
       {
         "id": "sk_cfd989",
@@ -2640,24 +2854,353 @@
             },
             "has_named_entity": true,
             "score": 0.4799999999999999
+          },
+          {
+            "job_id": "exp__dc3488",
+            "context": "Spearheaded product design sales strategy, driving +$500k in global hardware sales within 9 months",
+            "context_scale": 1.0,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 500000.0,
+              "type": "revenue",
+              "multiplier": 1.4
+            },
+            "has_named_entity": false,
+            "score": 0.4666666666666666
+          },
+          {
+            "job_id": "exp_inside_1700ed",
+            "context": "Built tools, including centralizing manufacturer pricing and an automated data entry interface for complex, multi-regional tenders.",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": null,
+              "type": "geographic_scope",
+              "multiplier": 1.2
+            },
+            "has_named_entity": false,
+            "score": 0.44
+          },
+          {
+            "job_id": "exp_freela_cca177",
+            "context": "Designed customer acquisition and conversion strategies to transform creative assets into scalable revenue engines.",
+            "context_scale": 0.9,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": null,
+              "type": "geographic_scope",
+              "multiplier": 1.2
+            },
+            "has_named_entity": false,
+            "score": 0.36
+          },
+          {
+            "job_id": "exp_ecosav_c00cca",
+            "context": "Collaborated with cross-functional teams to design and launch new products, applying architectural principles to create innovative sales strategies and campaigns",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.02933333333333334
           }
         ],
-        "strength_score": 0.408
+        "strength_score": 0.512
       },
       {
         "id": "sk_c33738",
         "label": "Market-Matching Mechanics & Stakeholder Alignment",
         "transferability_vector": [
-          "Market Research",
-          "Stakeholder Management",
-          "Business Development",
-          "Product Marketing"
+          "Marketing Strategy",
+          "Stakeholder Engagement",
+          "Product Development",
+          "Customer Experience"
+        ],
+        "type": "inferred",
+        "evidence": [
+          {
+            "job_id": "exp_freela_cca177",
+            "context": "Creative Frameworks: Development o(e.g., VCCP), aligning brand mechanics with core business objectives and stakeholder vision.",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": null,
+              "type": "geographic_scope",
+              "multiplier": 1.2
+            },
+            "has_named_entity": true,
+            "score": 0.528
+          },
+          {
+            "job_id": "exp_freela_cca177",
+            "context": "Developed and implemented comprehensive creative frameworks that aligned brand mechanics with core business objectives",
+            "context_scale": 1.2,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": null,
+              "type": "geographic_scope",
+              "multiplier": 1.2
+            },
+            "has_named_entity": false,
+            "score": 0.4799999999999999
+          },
+          {
+            "job_id": "exp_freela_cca177",
+            "context": "Development of creative frameworks (e.g., VCCP), aligning brand mechanics with core business objectives and stakeholder vision.",
+            "context_scale": 1.0,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": null,
+              "type": "geographic_scope",
+              "multiplier": 1.2
+            },
+            "has_named_entity": true,
+            "score": 0.4799999999999999
+          },
+          {
+            "job_id": "exp_limpid_e7e0c9",
+            "context": "Supported Startup growth through multidisciplinary contributions, including candidate screening, refining marketing materials, and enhancing internal workflows.",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": true,
+            "score": 0.2992
+          },
+          {
+            "job_id": "exp_limpid_e7e0c9",
+            "context": "Spearheaded energy contract negotiations and optimizations for B2B clients, driving impactful results in the French market.",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": true,
+            "score": 0.2992
+          },
+          {
+            "job_id": "exp_limpid_e7e0c9",
+            "context": "Developed and implemented data-driven energy optimization strategies for B2B clients in the Czech Republic",
+            "context_scale": 1.0,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": true,
+            "score": 0.272
+          },
+          {
+            "job_id": "exp_nonsto_c509de",
+            "context": "Engineered targeted outreach systems to identify and engage high-value market actors across multiple channels.",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.16133333333333336
+          }
+        ],
+        "strength_score": 0.573
+      },
+      {
+        "id": "sk_92b7a4",
+        "label": "Creative Systems & Brand Identity",
+        "transferability_vector": [
+          "Brand Management",
+          "Creative Direction",
+          "Design Thinking",
+          "Digital Marketing"
+        ],
+        "type": "inferred",
+        "evidence": [
+          {
+            "job_id": "exp_freela_cca177",
+            "context": "Development of creative frameworks (e.g., VCCP), aligning brand mechanics with core business objectives and stakeholder vision.",
+            "context_scale": 1.2,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": null,
+              "type": "geographic_scope",
+              "multiplier": 1.2
+            },
+            "has_named_entity": true,
+            "score": 0.5759999999999998
+          },
+          {
+            "job_id": "exp_freela_cca177",
+            "context": "Developed and implemented comprehensive creative frameworks that aligned brand mechanics with core business objectives",
+            "context_scale": 1.2,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": null,
+              "type": "geographic_scope",
+              "multiplier": 1.2
+            },
+            "has_named_entity": false,
+            "score": 0.4799999999999999
+          },
+          {
+            "job_id": "exp_freela_cca177",
+            "context": "Creative Frameworks: Development o(e.g., VCCP), aligning brand mechanics with core business objectives and stakeholder vision.",
+            "context_scale": 1.0,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": null,
+              "type": "geographic_scope",
+              "multiplier": 1.2
+            },
+            "has_named_entity": true,
+            "score": 0.4799999999999999
+          },
+          {
+            "job_id": "exp_limpid_e7e0c9",
+            "context": "Collaborated with clients to design and implement bespoke energy management systems, resulting in significant reductions in energy consumption and environmental impact",
+            "context_scale": 1.0,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.22666666666666668
+          }
+        ],
+        "strength_score": 0.591
+      },
+      {
+        "id": "sk_4f6f5c",
+        "label": "Frameworks",
+        "transferability_vector": [
+          "Business Architecture",
+          "Process Improvement",
+          "Organizational Design",
+          "Strategy Development"
+        ],
+        "type": "inferred",
+        "evidence": [
+          {
+            "job_id": "exp_freela_cca177",
+            "context": "Integrated AI workflows to eliminate production friction, reducing costs by 40% and accelerating project delivery by 50%",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 40.0,
+              "type": "percentage",
+              "multiplier": 1.3
+            },
+            "has_named_entity": true,
+            "score": 0.5720000000000001
+          },
+          {
+            "job_id": "exp_freela_cca177",
+            "context": "Development of creative frameworks (e.g., VCCP), aligning brand mechanics with core business objectives and stakeholder vision.",
+            "context_scale": 1.0,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": null,
+              "type": "geographic_scope",
+              "multiplier": 1.2
+            },
+            "has_named_entity": true,
+            "score": 0.4799999999999999
+          },
+          {
+            "job_id": "exp_freela_cca177",
+            "context": "Creative Frameworks: Development o(e.g., VCCP), aligning brand mechanics with core business objectives and stakeholder vision.",
+            "context_scale": 1.0,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": null,
+              "type": "geographic_scope",
+              "multiplier": 1.2
+            },
+            "has_named_entity": true,
+            "score": 0.4799999999999999
+          },
+          {
+            "job_id": "exp_nonsto_c509de",
+            "context": "Developed and implemented AI-driven workflows to automate screening, reducing operational drag and recruitment time-cycles by 20%",
+            "context_scale": 1.2,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 20.0,
+              "type": "percentage",
+              "multiplier": 1.3
+            },
+            "has_named_entity": true,
+            "score": 0.3432
+          }
+        ],
+        "strength_score": 0.593
+      },
+      {
+        "id": "sk_c07154",
+        "label": "English (C2)",
+        "transferability_vector": [
+          "International Business",
+          "Global Marketing",
+          "Cross-Cultural Communication",
+          "Language Training"
+        ],
+        "type": "inferred",
+        "evidence": [
+          {
+            "job_id": "exp_inside_10d6bc",
+            "context": "Drove +$500k in global hardware sales in 9 months by leveraging existing pipelines and opening new international channels.",
+            "context_scale": 1.3,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 500000.0,
+              "type": "revenue",
+              "multiplier": 1.4
+            },
+            "has_named_entity": false,
+            "score": 0.6066666666666667
+          },
+          {
+            "job_id": "exp_inside_1700ed",
+            "context": "Drove +$500k in global hardware sales in 9 months by leveraging existing pipelines and opening new international channels.",
+            "context_scale": 0.8,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 500000.0,
+              "type": "revenue",
+              "multiplier": 1.4
+            },
+            "has_named_entity": false,
+            "score": 0.3733333333333333
+          }
+        ],
+        "strength_score": 0.563
+      },
+      {
+        "id": "sk_d6ff5e",
+        "label": "French (Native)",
+        "transferability_vector": [
+          "French Market Development",
+          "Cross-Cultural Communication",
+          "Language Training",
+          "International Business"
         ],
         "type": "inferred",
         "evidence": [
           {
             "job_id": "exp_limpid_e7e0c9",
-            "context": "Supported Startup growth through multidisciplinary contributions, including candidate screening, refining marketing materials, and enhancing internal workflows.",
+            "context": "Spearheaded energy contract negotiations and optimizations for B2B clients, driving impactful results in the French market.",
             "context_scale": 1.1,
             "magnitude": {
               "has_metric": false,
@@ -2672,31 +3215,151 @@
         "strength_score": 0.254
       },
       {
-        "id": "sk_92b7a4",
-        "label": "Creative Systems & Brand Identity",
+        "id": "sk_694cd8",
+        "label": "Spanish (A2 - Learning)",
         "transferability_vector": [
-          "Brand Management",
-          "Creative Direction",
-          "Marketing Strategy",
-          "Digital Media"
+          "Language Training",
+          "Cross-Cultural Communication",
+          "International Business",
+          "Market Research"
         ],
         "type": "inferred",
         "evidence": [
           {
-            "job_id": "exp_freela_cca177",
-            "context": "Creative Frameworks: Development o(e.g., VCCP), aligning brand mechanics with core business objectives and stakeholder vision.",
+            "job_id": "exp_inside_10d6bc",
+            "context": "Drove +$500k in global hardware sales in 9 months by leveraging existing pipelines and opening new international channels.",
+            "context_scale": 1.3,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 500000.0,
+              "type": "revenue",
+              "multiplier": 1.4
+            },
+            "has_named_entity": false,
+            "score": 0.6066666666666667
+          },
+          {
+            "job_id": "exp_inside_1700ed",
+            "context": "Drove +$500k in global hardware sales in 9 months by leveraging existing pipelines and opening new international channels.",
             "context_scale": 1.0,
             "magnitude": {
               "has_metric": true,
-              "primary_value": null,
-              "type": "geographic_scope",
-              "multiplier": 1.2
+              "primary_value": 500000.0,
+              "type": "revenue",
+              "multiplier": 1.4
             },
-            "has_named_entity": true,
-            "score": 0.4799999999999999
+            "has_named_entity": false,
+            "score": 0.4666666666666666
           }
         ],
-        "strength_score": 0.408
+        "strength_score": 0.575
+      },
+      {
+        "id": "sk_369911",
+        "label": "Project Architecture",
+        "transferability_vector": [
+          "Project Management",
+          "Architecture",
+          "Engineering",
+          "Construction Management"
+        ],
+        "type": "inferred",
+        "evidence": [
+          {
+            "job_id": "exp__dc3488",
+            "context": "Utilized architectural expertise to design and implement a centralized pricing platform, enabling seamless manufacturer pricing management and a +25% reduction in tender response times",
+            "context_scale": 1.0,
+            "magnitude": {
+              "has_metric": true,
+              "primary_value": 25.0,
+              "type": "percentage",
+              "multiplier": 1.3
+            },
+            "has_named_entity": false,
+            "score": 0.43333333333333335
+          },
+          {
+            "job_id": "exp_freela_cca177",
+            "context": "Directed end-to-end project lifecycles, governing budgets and cross-functional teams to ensure high-fidelity, systemic results.",
+            "context_scale": 1.3,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.3466666666666667
+          },
+          {
+            "job_id": "exp_ecosav_c00cca",
+            "context": "Collaborated with cross-functional teams to design and launch new products, applying architectural principles to create innovative sales strategies and campaigns",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.02933333333333334
+          }
+        ],
+        "strength_score": 0.414
+      },
+      {
+        "id": "sk_75c34f",
+        "label": "Stakeholder Alignment",
+        "transferability_vector": [
+          "Stakeholder Management",
+          "Communication Strategy",
+          "Change Management",
+          "Organizational Development"
+        ],
+        "type": "inferred",
+        "evidence": [
+          {
+            "job_id": "exp_nonsto_c509de",
+            "context": "Stakeholder Alignment: Engineered targeted outreach systems to identify and engage high-value market actors across multiple channels.",
+            "context_scale": 1.2,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": true,
+            "score": 0.21120000000000003
+          }
+        ],
+        "strength_score": 0.18
+      },
+      {
+        "id": "sk_dfc084",
+        "label": "Friction Diagnosis",
+        "transferability_vector": [
+          "Operational Efficiency",
+          "Process Optimization",
+          "Change Management",
+          "Supply Chain Management"
+        ],
+        "type": "inferred",
+        "evidence": [
+          {
+            "job_id": "exp_nonsto_c509de",
+            "context": "Analyzed 'want/don't want' friction points to synchronize candidate motivations with client expectations and ensure long-term fit.",
+            "context_scale": 1.1,
+            "magnitude": {
+              "has_metric": false,
+              "primary_value": null,
+              "type": null,
+              "multiplier": 0.8
+            },
+            "has_named_entity": false,
+            "score": 0.16133333333333336
+          }
+        ],
+        "strength_score": 0.137
       }
     ]
   }

@@ -32,22 +32,26 @@
       "skills": [
         "Systemic Friction Diagnosis",
         "Value Chain & Ecosystem Mapping",
+        "Market-Matching Mechanics & Stakeholder Alignment",
         "Technical Solution Sales & Negotiation (B2B/B2C)",
-        "Rapid Prototyping & CAD/3D",
-        "AI-Driven Operational Leverage"
+        "Creative Systems & Brand Identity",
+        "AI-Driven Operational Leverage",
+        "Rapid Prototyping & CAD/3D"
       ]
     },
     {
       "category": "Soft Skills",
       "skills": [
-        "Market-Matching Mechanics & Stakeholder Alignment",
-        "Creative Systems & Brand Identity"
+        "Project Architecture",
+        "Growth Engineering",
+        "Stakeholder Alignment",
+        "Friction Diagnosis"
       ]
     }
   ],
   "master_experience": [
     {
-      "company": "Inside Sales",
+      "company": "Inside Sales representative",
       "role": "Inside Sales representative",
       "dates": "",
       "tags": [],
@@ -56,7 +60,7 @@
         "Optimized daily sales workflows within a +20-year legacy system by deploying custom automations for lead follow-ups.",
         "Built tools, including centralizing manufacturer pricing and an automated data entry interface for complex, multi-regional tenders."
       ],
-      "id": "exp_inside_10d6bc"
+      "id": "exp_inside_1700ed"
     },
     {
       "company": "Limpide.net",

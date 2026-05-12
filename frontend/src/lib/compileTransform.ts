@@ -1,13 +1,25 @@
 import { TailoredCV } from './types';
 
 const cleanUrl = (url: string) => {
-  if (!url) return "";
+  if (!url || typeof url !== 'string') return "";
+  
+  let normalized = url.trim();
+  
+  // If it's just text without protocol, try to make it a URL
+  if (normalized && !/^https?:\/\//i.test(normalized)) {
+    // Handle common cases like "linkedin.com/in/..." or just domain names
+    normalized = `https://${normalized}`;
+  }
+
   try {
-    const u = new URL(url);
-    // Strip everything after the ? for LinkedIn/GitHub
-    return `${u.origin}${u.pathname}`; 
+    const u = new URL(normalized);
+    // Return clean origin + pathname, no query params or fragments
+    const result = `${u.origin}${u.pathname}`;
+    return result;
   } catch (e) {
-    return url;
+    // If URL parsing fails, return empty instead of the broken URL
+    // This prevents Typst from crashing
+    return "";
   }
 };
 

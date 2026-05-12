@@ -17,20 +17,36 @@ export default function Onboarding() {
     formData.append('file', file);
 
     try {
-      // 1. Ingest PDF
-      await apiClient.post('/api/profile/ingest', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
+
+      const ingestResponse = await fetch(`${apiUrl}/api/profile/ingest`, {
+        method: 'POST',
+        body: formData,
       });
 
-      // 2. Build Talent Graph
+      console.log('Onboarding ingest response', ingestResponse.status, ingestResponse.statusText);
+      if (!ingestResponse.ok) {
+        const errorText = await ingestResponse.text();
+        throw new Error(`Ingest failed ${ingestResponse.status}: ${errorText}`);
+      }
+
       setStatus('enriching');
-      await apiClient.post('/api/profile/enrich');
+      const enrichResponse = await fetch(`${apiUrl}/api/profile/enrich`, {
+        method: 'POST',
+      });
+      console.log('Onboarding enrich response', enrichResponse.status, enrichResponse.statusText);
+
+      if (!enrichResponse.ok) {
+        const errorText = await enrichResponse.text();
+        throw new Error(`Enrich failed ${enrichResponse.status}: ${errorText}`);
+      }
 
       setStatus('done');
-      setTimeout(() => router.push('/'), 1500); // Send back to main workspace
+      console.log('Onboarding complete, redirecting to workspace');
+      router.push('/');
     } catch (error) {
-      console.error("Onboarding failed", error);
-      alert("Failed to process resume. Check backend logs.");
+      console.error('Onboarding failed', error);
+      alert(`Failed to process resume: ${error instanceof Error ? error.message : 'Unknown error'}`);
       setStatus('idle');
     }
   };
@@ -45,6 +61,8 @@ export default function Onboarding() {
           <div className="space-y-6">
             <div className="border-2 border-dashed border-slate-200 rounded-2xl p-8 transition-colors hover:border-blue-400">
               <input 
+                id="resume-upload"
+                name="file"
                 type="file" 
                 accept=".pdf" 
                 onChange={(e) => setFile(e.target.files?.[0] || null)}

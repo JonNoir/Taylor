@@ -32,6 +32,9 @@ interface CVStore {
   
   savedApplications: SavedApplication[]; // NEW: History tracking
 
+  isMasterDirty: boolean;
+  setMasterDirty: (dirty: boolean) => void;
+
   setJDAnalysis: (analysis: JDAnalysis | null) => void;
   setDraft: (cv: any) => void;
   setPhase: (phase: 'input' | 'generating' | 'review' | 'complete') => void;
@@ -45,6 +48,7 @@ interface CVStore {
   setActiveSection: (section: string) => void;
   setRawJdText: (text: string) => void;
   setMasterProfile: (profile: any) => void;
+  updateMasterProfile: (updater: (profile: any) => void) => void;
 
   // NEW: History Actions
   saveApplication: (companyName: string) => void;
@@ -65,6 +69,7 @@ interface CVStore {
   restoreBullet: (bulletId: string, expId: string) => void;
   reorderExperiences: (oldIndex: number, newIndex: number) => void;
   reorderBullets: (expId: string, oldIndex: number, newIndex: number) => void;
+  moveBullet: (activeId: string, sourceExpId: string, destExpId: string, newIndex: number) => void;
   moveSkill: (activeId: string, sourceCatId: string, destCatId: string, newIndex: number) => void;
   reorderSkills: (catId: string, oldIndex: number, newIndex: number) => void;
   reorderSkillCategories: (oldIndex: number, newIndex: number) => void;
@@ -90,6 +95,7 @@ export const useCVStore = create<CVStore>()(
       activeSection: 'about',
       rawJdText: '',
       masterProfile: null,
+      isMasterDirty: false,
       savedApplications:[],
 
       setCVMode: (m) => set((s) => { s.cvMode = m; }),
@@ -98,7 +104,14 @@ export const useCVStore = create<CVStore>()(
       toggleLeftNav: () => set((s) => { s.leftNavExpanded = !s.leftNavExpanded; }),
       setActiveSection: (sec) => set((s) => { s.activeSection = sec; }),
       setRawJdText: (t) => set((s) => { s.rawJdText = t; }),
-      setMasterProfile: (p) => set((s) => { s.masterProfile = p; }),
+      setMasterProfile: (p) => set((state) => { state.masterProfile = p; }),
+      setMasterDirty: (dirty) => set((state) => { state.isMasterDirty = dirty; }),
+      updateMasterProfile: (updater) => set((state) => {
+      if (state.masterProfile) {
+        updater(state.masterProfile);
+        state.isMasterDirty = true;
+      }
+    }),
 
       setJDAnalysis: (a) => set((s) => { s.jdAnalysis = a; }),
       setPhase: (p) => set((s) => { s.phase = p; }),
@@ -136,7 +149,7 @@ export const useCVStore = create<CVStore>()(
       // ... KEEP REST OF YOUR ACTIONS EXACTLY AS THEY WERE ...
       setDraft: (cv) => set((state) => {
 
-              if (!cv) {
+              if (cv.header) {
           state.draft = null;
           state.isDirty = false;
           return;
@@ -168,6 +181,7 @@ export const useCVStore = create<CVStore>()(
       reorderSkillCategories: (oldIndex, newIndex) => set((state) => { if (!state.draft) return; const[movedItem] = state.draft.skills.splice(oldIndex, 1); state.draft.skills.splice(newIndex, 0, movedItem); state.isDirty = true; }),
       reorderEducation: (oldIndex, newIndex) => set((state) => { if (!state.draft) return; const[movedItem] = state.draft.education.splice(oldIndex, 1); state.draft.education.splice(newIndex, 0, movedItem); state.isDirty = true; }),
       reorderHobbies: (oldIndex, newIndex) => set((state) => { if (!state.draft) return; const [movedItem] = state.draft.hobbies.hobbies.splice(oldIndex, 1); state.draft.hobbies.hobbies.splice(newIndex, 0, movedItem); state.isDirty = true; }),
+      moveBullet: (activeId, sourceExpId, destExpId, newIndex) => set((state) => { if (!state.draft) return; const sourceExp = state.draft.experiences.find(e => e.id === sourceExpId); const destExp = state.draft.experiences.find(e => e.id === destExpId); if (sourceExp && destExp) { const bulletIndex = sourceExp.tailored_bullets.findIndex(b => b.id === activeId); if (bulletIndex === -1) return; const [movedBullet] = sourceExp.tailored_bullets.splice(bulletIndex, 1); destExp.tailored_bullets.splice(newIndex, 0, movedBullet); state.isDirty = true } }),
       moveSkill: (activeId, sourceCatId, destCatId, newIndex) => set((state) => { if (!state.draft) return; const sourceCat = state.draft.skills.find(c => c.id === sourceCatId); const destCat = state.draft.skills.find(c => c.id === destCatId); if (sourceCat && destCat) { const skillIndex = sourceCat.skills.findIndex(s => s.id === activeId); if (skillIndex === -1) return; const [movedSkill] = sourceCat.skills.splice(skillIndex, 1); destCat.skills.splice(newIndex, 0, movedSkill); state.isDirty = true; } }),
       restoreBullet: (bulletId, expId) => set((state) => { const exp = state.draft?.experiences.find(e => e.id === expId); const bullet = exp?.tailored_bullets.find(b => b.id === bulletId); if (bullet && bullet._original) { bullet.text = bullet._original; state.isDirty = true; } }),
     })),

@@ -177,6 +177,16 @@ async def get_profile():
     except FileNotFoundError:
         return {"master_experience":[]} 
 
+@app.post("/api/profile/save")
+async def save_profile(request: Request):
+    try:
+        data = await request.json()
+        with open(os.path.join(BACKEND_DIR, "Master_Profile.json"), "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2, ensure_ascii=False)
+        return {"status": "success"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
 @app.post("/api/profile/ingest")
 async def ingest_pdf(file: UploadFile = File(...)):
     file_bytes = await file.read()

@@ -7,12 +7,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
 
 export const apiClient = axios.create({
   baseURL: API_URL,
-  headers: {
-    'Content-Type': 'application/json',
-  },
 });
-
-
 
 export const taylorApi = {
   // 1. Analyze JD (Fast REST call -> Llama 70B)
@@ -21,6 +16,12 @@ export const taylorApi = {
     return response.data;
   },
 
+  // --- MASTER PROFILE ---
+  saveProfile: async (profileData: any) => {
+    const response = await apiClient.post('/api/profile/save', profileData);
+    return response.data;
+  },
+  
   // 2. Generate CV
   generateCV: async (jdAnalysis: any) => {
     const response = await apiClient.post('/api/generate', { jd_analysis: jdAnalysis });
@@ -60,11 +61,7 @@ export const taylorApi = {
   uploadPicture: async (file: File) => {
     const formData = new FormData();
     formData.append('file', file);
-    const response = await apiClient.post('/api/upload/picture', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data'
-      }
-    });
+    const response = await apiClient.post('/api/upload/picture', formData);
     return response.data;
   },
   

@@ -42,7 +42,10 @@
 }
 
 #let contact-row(icon, value) = {
-  if value != none and str(value) != "" {
+  if value != none and (
+    (type(value) == str and value != "") or 
+    (type(value) == content and value !=[])
+  ) {
     grid(
       columns: (20pt, 1fr),
       gutter: 4pt,
